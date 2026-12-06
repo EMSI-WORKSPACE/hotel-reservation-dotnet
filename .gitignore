@@ -1,0 +1,43 @@
+﻿# Secrets and local config (never commit)
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.Development.json
+secrets.json
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+logs/
+*.log
+publish/
+artifacts/
+
+# Rider / JetBrains
+.idea/
+*.sln.iml
+*.DotSettings.user
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userprefs
+
+# NuGet
+*.nupkg
+packages/
+
+# Generated files and uploads
+Uploads/
+wwwroot/uploads/
+*.pdf
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

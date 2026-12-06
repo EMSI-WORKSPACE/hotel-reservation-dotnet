@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hotel.Core", "Hotel.Core\Hotel.Core.csproj", "{CD0C917B-0A26-464C-B34B-DE6FC310F183}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hotel.Admin", "Hotel.Admin\Hotel.Admin.csproj", "{58968907-FBB4-4951-B136-B51B3C7D5273}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hotel.Client", "Hotel.Client\Hotel.Client.csproj", "{B5D6728B-D0F1-4760-8710-0407C99AD2C8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CD0C917B-0A26-464C-B34B-DE6FC310F183}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CD0C917B-0A26-464C-B34B-DE6FC310F183}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CD0C917B-0A26-464C-B34B-DE6FC310F183}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CD0C917B-0A26-464C-B34B-DE6FC310F183}.Release|Any CPU.Build.0 = Release|Any CPU
+		{58968907-FBB4-4951-B136-B51B3C7D5273}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{58968907-FBB4-4951-B136-B51B3C7D5273}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{58968907-FBB4-4951-B136-B51B3C7D5273}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{58968907-FBB4-4951-B136-B51B3C7D5273}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B5D6728B-D0F1-4760-8710-0407C99AD2C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B5D6728B-D0F1-4760-8710-0407C99AD2C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B5D6728B-D0F1-4760-8710-0407C99AD2C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B5D6728B-D0F1-4760-8710-0407C99AD2C8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
