@@ -1,7 +1,19 @@
+using Hotel.Core.Data;
+
+
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllersWithViews();
+builder.Services.AddHotelData(DbConfig.ConnectionString());   // database + services
+
+
+
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+
 
 var app = builder.Build();
 

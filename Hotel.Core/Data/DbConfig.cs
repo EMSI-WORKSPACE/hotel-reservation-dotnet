@@ -4,8 +4,10 @@ namespace Hotel.Core.Data;
 
 public static class DbConfig
 {
-    public static string ConnectionString() =>
-        $"Host={Env.Get("DB_HOST")};Port={Env.Get("DB_PORT", "5432")};" +
-        $"Database={Env.Get("DB_NAME")};Username={Env.Get("DB_USER")};" +
-        $"Password={Env.Get("DB_PASSWORD")}";
+    public static string ConnectionString()
+    {
+        
+        return $"server={Env.Get("DB_HOST")};port={Env.Get("DB_PORT")};database={Env.Get("DB_NAME")};" +
+               $"user={Env.Get("DB_USER")};password={Env.Get("DB_PASSWORD")}";
+    }
 }

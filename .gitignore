@@ -1,43 +1,78 @@
-﻿# Secrets and local config (never commit)
+﻿# ===== Secrets (never commit) =====
 .env
 .env.*
+*.env
 !.env.example
-appsettings.Local.json
-appsettings.Development.json
 secrets.json
+appsettings.*.json
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+*.publishsettings
+*.pubxml
+*.pubxml.user
 
-# Build output
+# ===== Build output =====
 [Bb]in/
 [Oo]bj/
-[Ll]og/
-[Ll]ogs/
-logs/
-*.log
+[Dd]ebug/
+[Rr]elease/
 publish/
 artifacts/
+out/
 
-# Rider / JetBrains
+# ===== Logs and temp =====
+[Ll]og/
+[Ll]ogs/
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# ===== Tests and coverage =====
+[Tt]est[Rr]esults/
+coverage*/
+*.coverage
+*.trx
+
+# ===== IDEs =====
 .idea/
 *.sln.iml
 *.DotSettings.user
-
-# Visual Studio
 .vs/
+.vscode/
 *.user
 *.suo
+*.userosscache
 *.userprefs
 
-# NuGet
+# ===== NuGet =====
 *.nupkg
-packages/
+*.snupkg
+**/packages/*
 
-# Generated files and uploads
-Uploads/
-wwwroot/uploads/
+# ===== Local databases and dumps =====
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.mdf
+*.ldf
+*.dump
+*.sql.gz
+
+# ===== Uploads and generated files =====
+[Uu]ploads/
+**/wwwroot/uploads/
 *.pdf
-*.tmp
+!docs/**/*.pdf
 
-# OS files
+# ===== OS =====
 .DS_Store
 Thumbs.db
+ehthumbs.db
 desktop.ini

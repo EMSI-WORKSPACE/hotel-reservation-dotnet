@@ -1,0 +1,17 @@
+using Hotel.Core.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Hotel.Core.Data;
+
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddHotelData(this IServiceCollection services, string connectionString)
+    {
+        services.AddDbContextFactory<HotelDbContext>(o => o.UseMySQL(connectionString));        services.AddScoped(typeof(IService<>), typeof(Service<>));
+        services.AddScoped<IReservationService, ReservationService>();
+        services.AddScoped<IChambreService, ChambreService>();
+        return services;
+    }
+}
+    
