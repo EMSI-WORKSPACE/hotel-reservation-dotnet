@@ -3,7 +3,7 @@ using System.Windows.Input;
 using Hotel.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Hotel.Admin;
+namespace Hotel.Admin.Windows;
 
 public partial class LoginWindow : Window
 {

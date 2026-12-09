@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using Hotel.Core.Enums;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Hotel.Admin;
+namespace Hotel.Admin.Windows;
 
 public partial class MainWindow : Window
 {

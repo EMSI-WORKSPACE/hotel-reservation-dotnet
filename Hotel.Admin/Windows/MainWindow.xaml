@@ -1,4 +1,4 @@
-﻿<Window x:Class="Hotel.Admin.MainWindow"
+﻿<Window x:Class="Hotel.Admin.Windows.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Hotel Admin" Width="1200" Height="720"

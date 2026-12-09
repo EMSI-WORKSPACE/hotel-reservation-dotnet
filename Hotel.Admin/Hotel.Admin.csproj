@@ -21,7 +21,19 @@
       <Folder Include="Dialogs\" />
       <Folder Include="Resources\Images\" />
       <Folder Include="Views\" />
-      <Folder Include="Windows\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Page Update="Windows\LoginWindow.xaml">
+        <Generator>MSBuild:Compile</Generator>
+        <XamlRuntime>Wpf</XamlRuntime>
+        <SubType>Designer</SubType>
+      </Page>
+      <Page Update="Windows\MainWindow.xaml">
+        <Generator>MSBuild:Compile</Generator>
+        <XamlRuntime>Wpf</XamlRuntime>
+        <SubType>Designer</SubType>
+      </Page>
     </ItemGroup>
 
 </Project>
