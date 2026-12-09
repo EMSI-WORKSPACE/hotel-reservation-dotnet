@@ -11,6 +11,7 @@ public static class ServiceCollectionExtensions
         services.AddDbContextFactory<HotelDbContext>(o => o.UseMySQL(connectionString));        services.AddScoped(typeof(IService<>), typeof(Service<>));
         services.AddScoped<IReservationService, ReservationService>();
         services.AddScoped<IChambreService, ChambreService>();
+
         return services;
     }
 }
