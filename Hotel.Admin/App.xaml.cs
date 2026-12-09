@@ -1,12 +1,35 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
+using Hotel.Core.Data;
+using Hotel.Core.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Admin;
 
-/// <summary>
-/// Interaction logic for App.xaml
-/// </summary>
 public partial class App : Application
 {
+    public static IServiceProvider Services { get; private set; } = null!;
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        var sc = new ServiceCollection();
+        sc.AddHotelData(DbConfig.ConnectionString());
+        sc.AddTransient<LoginWindow>();
+        sc.AddTransient<MainWindow>();
+        Services = sc.BuildServiceProvider();
+
+        try
+        {
+            await Services.GetRequiredService<IAuthService>().EnsureDefaultAdminAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Database error: " + ex.Message);
+            Shutdown();
+            return;
+        }
+
+        Services.GetRequiredService<LoginWindow>().Show();
+    }
 }

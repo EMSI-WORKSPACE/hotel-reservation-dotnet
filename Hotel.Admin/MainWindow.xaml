@@ -1,12 +1,39 @@
 ﻿<Window x:Class="Hotel.Admin.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Hotel.Admin"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Hotel Admin" Width="1200" Height="720"
+        WindowStartupLocation="CenterScreen" Loaded="Window_Loaded">
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
+        <!-- Sidebar -->
+        <Border Background="{StaticResource SidebarBrush}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="20,24,20,20">
+                    <TextBlock Text="🏨 Hotel Admin" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock x:Name="UserText" Foreground="{StaticResource AccentBrush}" Margin="0,6,0,0"/>
+                </StackPanel>
+
+                <Button DockPanel.Dock="Bottom" Content="Logout" Style="{StaticResource MenuButton}"
+                        Click="Logout_Click"/>
+
+                <StackPanel>
+                    <Button Content="Dashboard"    Style="{StaticResource MenuButton}" Click="Menu_Click" Tag="Dashboard"/>
+                    <Button Content="Reservations" Style="{StaticResource MenuButton}" Click="Menu_Click" Tag="Reservations"/>
+                    <Button Content="Clients"      Style="{StaticResource MenuButton}" Click="Menu_Click" Tag="Clients"/>
+                    <Button Content="Rooms"        Style="{StaticResource MenuButton}" Click="Menu_Click" Tag="Rooms"/>
+                    <Button Content="Room types"   Style="{StaticResource MenuButton}" Click="Menu_Click" Tag="Room types"/>
+                    <Button Content="Payments"     Style="{StaticResource MenuButton}" Click="Menu_Click" Tag="Payments"/>
+                    <Button x:Name="EmployeesButton" Content="Employees"
+                            Style="{StaticResource MenuButton}" Click="Menu_Click" Tag="Employees"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Content -->
+        <ContentControl x:Name="ContentArea" Grid.Column="1" Margin="24"/>
     </Grid>
 </Window>

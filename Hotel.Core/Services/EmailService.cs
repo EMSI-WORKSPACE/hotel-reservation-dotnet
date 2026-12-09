@@ -1,12 +1,13 @@
 ﻿using Hotel.Core.Data;
 using Hotel.Core.Enums;
 using Hotel.Core.Models;
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MimeKit;
-
+using MailKit;
 namespace Hotel.Core.Services;
 
 public class EmailService(
@@ -81,7 +82,7 @@ public class EmailService(
             var security = settings.Port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
             await smtp.ConnectAsync(settings.Host, settings.Port, security);
             await smtp.AuthenticateAsync(settings.User, settings.Password);
-            await smtp.SendAsync(message);
+            await smtp.SendAsync(FormatOptions.Default, message);
             await smtp.DisconnectAsync(true);
 
             mail.Statut = StatutEmail.Envoye;
