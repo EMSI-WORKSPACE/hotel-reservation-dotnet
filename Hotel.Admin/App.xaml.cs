@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using Hotel.Admin.Windows;
 using Hotel.Core.Data;
 using Hotel.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
