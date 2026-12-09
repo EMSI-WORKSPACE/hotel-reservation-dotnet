@@ -12,6 +12,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IReservationService, ReservationService>();
         services.AddScoped<IChambreService, ChambreService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ITypeChambreService, TypeChambreService>();
         
         return services;
     }
