@@ -6,12 +6,9 @@ namespace Hotel.Client.Controllers;
 
 public class HomeController : Controller
 {
-
-
-
-
-    public IActionResult Index()
+    public IActionResult Index(string? tab = "chambres")
     {
+        ViewData["ActiveTab"] = string.IsNullOrWhiteSpace(tab) ? "chambres" : tab.ToLowerInvariant();
         return View();
     }
 

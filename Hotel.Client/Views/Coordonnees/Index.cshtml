@@ -1,0 +1,760 @@
+﻿@model Hotel.Client.Models.ReservationCoordonnees
+@using Hotel.Core.Enums
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Coordonnées & réservation - Palais Aymara";
+    var imageApercu = string.IsNullOrWhiteSpace(Model.ImagePrincipale)
+        ? "/chambreaccueil.png"
+        : Model.ImagePrincipale;
+}
+
+<style>
+    .coord-page {
+        background: #f9f6f0;
+        padding: 115px 16px 64px 16px;
+        font-family: Georgia, "Times New Roman", serif;
+        color: #2b2b2b;
+    }
+
+    .coord-container {
+        max-width: 1120px;
+        margin: 0 auto;
+    }
+
+    .coord-main-title {
+        text-align: center;
+        font-size: 36px;
+        font-weight: 400;
+        color: #4f1426;
+        margin: 0 0 22px 0;
+    }
+
+    .steps-bar {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 28px;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        color: #888;
+    }
+
+    .step-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .step-item.done {
+            color: #8a6c23;
+        }
+
+        .step-item.active {
+            color: #4f1426;
+            font-weight: 700;
+        }
+
+    .step-circle {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #4f1426;
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+    }
+
+    .step-line {
+        width: 45px;
+        height: 1px;
+        background: #ddd5c7;
+    }
+
+    .dates-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        background: #fff;
+        border: 1px solid #e6dfd3;
+        margin-bottom: 28px;
+    }
+
+    .btn-modifier-dates {
+        background: #4f1426;
+        color: #fff;
+        text-decoration: none;
+        padding: 18px 28px;
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+    }
+
+        .btn-modifier-dates:hover {
+            background: #3b0e1c;
+            color: #fff;
+        }
+
+    .banner-col {
+        padding: 14px 26px;
+        border-right: 1px solid #efeae0;
+    }
+
+    .banner-label {
+        font-family: Arial, sans-serif;
+        font-size: 10px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #888;
+        margin-bottom: 4px;
+    }
+
+    .banner-val {
+        font-size: 16px;
+        color: #4f1426;
+    }
+
+    .banner-right {
+        margin-left: auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        color: #555;
+    }
+
+    .coord-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 28px;
+        align-items: flex-start;
+    }
+
+    .coord-left {
+        flex: 1 1 600px;
+        background: #fff;
+        border: 1px solid #e6dfd3;
+        padding: 32px;
+    }
+
+    .coord-right {
+        flex: 0 0 360px;
+    }
+
+    .card-box {
+        background: #fff;
+        border: 1px solid #e6dfd3;
+        padding: 26px;
+        margin-bottom: 20px;
+    }
+
+    .section-heading {
+        font-size: 24px;
+        font-weight: 400;
+        color: #4f1426;
+        margin: 0 0 6px 0;
+    }
+
+    .section-sub {
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        color: #777;
+        margin: 0 0 22px 0;
+    }
+
+    .form-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    .form-group {
+        flex: 1;
+        min-width: 140px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+        .form-group.small {
+            flex: 0 0 110px;
+            min-width: 110px;
+        }
+
+        .form-group label {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .form-group input,
+        .form-group select {
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid #dcd4c6;
+            border-radius: 2px;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            color: #222;
+            background: #fff;
+        }
+
+    .divider {
+        border: none;
+        border-top: 1px solid #efeae0;
+        margin: 26px 0;
+    }
+
+    .payment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .expiry-security-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 18px;
+    }
+
+    .security-note {
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        color: #777;
+        line-height: 1.4;
+        padding-bottom: 4px;
+    }
+
+        .security-note strong {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: #444;
+            margin-bottom: 2px;
+        }
+
+    .policy-tabs {
+        display: flex;
+        gap: 20px;
+        border-bottom: 1px solid #efeae0;
+        margin: 14px 0;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+    }
+
+    .policy-tab {
+        padding: 8px 0;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        color: #777;
+        font-weight: 600;
+    }
+
+        .policy-tab.active {
+            color: #4f1426;
+            border-bottom-color: #4f1426;
+        }
+
+    .policy-text {
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.6;
+        color: #555;
+    }
+
+    .btn-confirm-resa {
+        width: 100%;
+        height: 48px;
+        background: #4f1426;
+        color: #fff;
+        border: none;
+        border-radius: 2px;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        cursor: pointer;
+        margin-top: 18px;
+    }
+
+        .btn-confirm-resa:hover {
+            background: #3b0e1c;
+        }
+
+    .legal-note {
+        text-align: center;
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        color: #888;
+        margin-top: 10px;
+    }
+
+    .recap-img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        display: block;
+        margin: 14px 0;
+    }
+
+    .recap-kicker {
+        font-family: Arial, sans-serif;
+        font-size: 10px;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        color: #8a6c23;
+        margin-bottom: 4px;
+    }
+
+    .recap-title {
+        font-size: 22px;
+        color: #4f1426;
+        margin: 0 0 4px 0;
+    }
+
+    .recap-sub {
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        color: #777;
+        margin-bottom: 16px;
+    }
+
+    .recap-dates {
+        display: flex;
+        justify-content: space-between;
+        border-top: 1px solid #efeae0;
+        border-bottom: 1px solid #efeae0;
+        padding: 12px 0;
+        margin-bottom: 12px;
+    }
+
+    .recap-line {
+        display: flex;
+        justify-content: space-between;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        color: #444;
+        margin: 8px 0;
+    }
+
+    .recap-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-top: 1px solid #efeae0;
+        padding-top: 14px;
+        margin-top: 14px;
+    }
+
+    .recap-total-label {
+        font-size: 15px;
+        color: #4f1426;
+    }
+
+    .recap-total-price {
+        font-size: 24px;
+        color: #4f1426;
+    }
+
+    .no-charge-badge {
+        background: #f7f3eb;
+        color: #8a6c23;
+        text-align: center;
+        padding: 10px;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        margin-top: 16px;
+    }
+
+    .contact-link {
+        display: inline-block;
+        margin-top: 10px;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        color: #4f1426;
+        text-decoration: none;
+    }
+
+        .contact-link:hover {
+            text-decoration: underline;
+        }
+
+    .text-danger {
+        color: #b02a37;
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+    }
+
+    .card-logos { display: flex; align-items: center; gap: 14px; }
+    .logo-visa { font: italic 900 22px Arial, sans-serif; color: #1a1f71; letter-spacing: 1px; padding: 2px 4px; }
+    .logo-mc { display: inline-flex; padding: 2px 4px; }
+    .logo-mc i { width: 24px; height: 24px; border-radius: 50%; display: block; }
+    .logo-mc i:first-child { background: #eb001b; }
+    .logo-mc i:last-child { background: #f79e1b; margin-left: -9px; opacity: .9; }
+    .logo-amex { font: 700 9px Arial, sans-serif; line-height: 1.1; color: #fff; background: #2e77bc; padding: 4px 6px; text-align: center; }
+    .card-logos .active-brand { outline: 2px solid #8a6c23; outline-offset: 3px; }
+
+    @@media (max-width: 900px) {
+        .coord-right {
+            flex: 1 1 100%;
+        }
+    }
+</style>
+
+<div class="coord-page">
+    <div class="coord-container">
+        <h1 class="coord-main-title">Entrez vos coordonnées</h1>
+
+        <div class="steps-bar">
+            <span class="step-item done">&#10003; 1. Calendrier</span>
+            <span class="step-line"></span>
+            <span class="step-item done">&#10003; 2. Sélection</span>
+            <span class="step-line"></span>
+            <span class="step-item active"><span class="step-circle">3</span> 3. Coordonnées</span>
+            <span class="step-line"></span>
+            <span class="step-item">4. Confirmation</span>
+        </div>
+
+        <div class="dates-banner">
+            <a href="javascript:history.back()" class="btn-modifier-dates">Modifier</a>
+            <div class="banner-col">
+                <div class="banner-label">Arrivée</div>
+                <div class="banner-val">@Model.DateArrivee.ToString("dd MMMM yyyy")</div>
+            </div>
+            <div class="banner-col">
+                <div class="banner-label">Départ</div>
+                <div class="banner-val">@Model.DateDepart.ToString("dd MMMM yyyy")</div>
+            </div>
+            <div class="banner-right">
+                <strong>@Model.NombreNuits nuit(s)</strong> &nbsp;&middot;&nbsp; @Model.Adultes adulte(s), @Model.Enfants enfant(s)
+            </div>
+        </div>
+
+        <form asp-controller="Coordonnees" asp-action="Index" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ChambreId" />
+            <input type="hidden" asp-for="NumeroChambre" />
+            <input type="hidden" asp-for="Etage" />
+            <input type="hidden" asp-for="NomTypeChambre" />
+            <input type="hidden" asp-for="SousTitreHebergement" />
+            <input type="hidden" asp-for="ImagePrincipale" />
+            <input type="hidden" asp-for="PrixParNuit" />
+            <input type="hidden" asp-for="DateArrivee" />
+            <input type="hidden" asp-for="DateDepart" />
+            <input type="hidden" asp-for="NombrePersonnes" />
+            <input type="hidden" asp-for="Adultes" />
+            <input type="hidden" asp-for="Enfants" />
+
+            <div class="coord-grid">
+                <div class="coord-left">
+                    <h2 class="section-heading">Confirmer votre séjour</h2>
+                    <p class="section-sub">Quelques détails avant de vous accueillir au palais.</p>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="Prenom">Prénom</label>
+                            <input asp-for="Prenom" placeholder="Votre prénom" />
+                            <span asp-validation-for="Prenom" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="Nom">Nom</label>
+                            <input asp-for="Nom" placeholder="Votre nom" />
+                            <span asp-validation-for="Nom" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="Cin">CIN / Passeport</label>
+                            <input asp-for="Cin" placeholder="Ex. AB123456" />
+                            <span asp-validation-for="Cin" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="Email">E-mail</label>
+                            <input asp-for="Email" type="email" placeholder="vous@exemple.com" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="Adresse">Adresse</label>
+                            <input asp-for="Adresse" placeholder="Rue, ville" />
+                            <span asp-validation-for="Adresse" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group small">
+                            <label for="IndicatifPays">Indicatif</label>
+                            <select id="IndicatifPays" name="IndicatifPays">
+                                <option value="+212">+212</option>
+                                <option value="+33">+33</option>
+                                <option value="+34">+34</option>
+                                <option value="+216">+216</option>
+                                <option value="+39">+39</option>
+                                <option value="+44">+44</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="Telephone">Téléphone</label>
+                            <input asp-for="Telephone" placeholder="0 00 00 00 00" />
+                            <span asp-validation-for="Telephone" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="Nationalite">Pays / Nationalité</label>
+                            <select asp-for="Nationalite">
+                                <option value="Maroc" data-indicatif="+212">Maroc</option>
+                                <option value="France" data-indicatif="+33">France</option>
+                                <option value="Espagne" data-indicatif="+34">Espagne</option>
+                                <option value="Tunisie" data-indicatif="+216">Tunisie</option>
+                                <option value="Italie" data-indicatif="+39">Italie</option>
+                                <option value="Royaume-Uni" data-indicatif="+44">Royaume-Uni</option>
+                            </select>
+                            <span asp-validation-for="Nationalite" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <hr class="divider" />
+
+                    <h2 class="section-heading">Politique Générale</h2>
+                    <div class="policy-tabs">
+                        <button type="button" class="policy-tab active" data-target="garantie">Garantie</button>
+                        <button type="button" class="policy-tab" data-target="annulation">Annulation</button>
+                    </div>
+                    <p id="policy-garantie" class="policy-text">
+                        Une carte bancaire valide est requise pour garantir votre séjour. Aucun montant ne sera débité à cette étape ; le règlement s'effectuera à l'hôtel.
+                    </p>
+                    <p id="policy-annulation" class="policy-text" style="display:none;">
+                        Annulation gratuite jusqu'à 48 heures avant la date d'arrivée. Passé ce délai, la première nuit pourra être facturée.
+                    </p>
+
+                    <hr class="divider" />
+
+                    <div class="payment-header">
+                        <h2 class="section-heading" style="margin:0;">Détails de paiement</h2>
+                        <div class="card-logos">
+                            <span class="logo-visa">VISA</span>
+                            <span class="logo-mc"><i></i><i></i></span>
+                            <span class="logo-amex">AMERICAN<br />EXPRESS</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-top:16px;">
+                        <div class="form-group">
+                            <label asp-for="ModePaiement">Mode de paiement</label>
+                            <select asp-for="ModePaiement" asp-items="Html.GetEnumSelectList<ModePaiement>()"></select>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="TitulaireCarte">Titulaire de la carte</label>
+                            <input asp-for="TitulaireCarte" placeholder="Nom figurant sur la carte" />
+                            <span asp-validation-for="TitulaireCarte" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label asp-for="NumeroCarte">Numéro de la carte</label>
+                            <input asp-for="NumeroCarte" placeholder="0000  0000  0000  0000" maxlength="19" />
+                            <span asp-validation-for="NumeroCarte" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="expiry-security-row">
+                        <div class="form-group" style="max-width:190px; margin-bottom:0;">
+                            <label asp-for="DateExpiration">Date d'expiration</label>
+                            <input asp-for="DateExpiration" placeholder="MM / AA" maxlength="7" />
+                            <span asp-validation-for="DateExpiration" class="text-danger"></span>
+                        </div>
+                        <div class="form-group" style="max-width:150px; margin-bottom:0;">
+                            <label asp-for="CodeSecurite">Code de sécurité</label>
+                            <input asp-for="CodeSecurite" type="password" inputmode="numeric" autocomplete="cc-csc" placeholder="CVV" maxlength="4" />
+                            <span asp-validation-for="CodeSecurite" class="text-danger"></span>
+                        </div>
+                        <div class="security-note">
+                            <strong>PAIEMENT SÉCURISÉ</strong>
+                            Vos données bancaires sont chiffrées.
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-confirm-resa">
+                        Confirmer la réservation &rarr;
+                    </button>
+                    <p class="legal-note">
+                        En confirmant, vous acceptez les conditions de réservation et la politique de confidentialité du Palais Aymara.
+                    </p>
+                </div>
+
+                <div class="coord-right">
+                    <div class="card-box">
+                        <h3 class="section-heading" style="font-size:20px;">Récapitulatif du séjour</h3>
+                        <img src="@imageApercu" alt="@Model.NomTypeChambre" class="recap-img" />
+
+                        <div class="recap-kicker">Palais Aymara &middot; Marrakech</div>
+                        <h4 class="recap-title">@Model.NomTypeChambre</h4>
+                        <div class="recap-sub">@Model.SousTitreHebergement</div>
+
+                        <div class="recap-dates">
+                            <div>
+                                <div class="banner-label">Arrivée</div>
+                                <div>@Model.DateArrivee.ToString("dd MMM yyyy")</div>
+                                <div class="recap-sub" style="margin:0;">À partir de 15 h</div>
+                            </div>
+                            <div>
+                                <div class="banner-label">Départ</div>
+                                <div>@Model.DateDepart.ToString("dd MMM yyyy")</div>
+                                <div class="recap-sub" style="margin:0;">Jusqu'à 12 h</div>
+                            </div>
+                        </div>
+
+                        <div class="recap-line">
+                            <span>@Model.Adultes adulte(s) &middot; @Model.Enfants enfant(s)</span>
+                            <strong>@Model.NombreNuits nuit(s)</strong>
+                        </div>
+
+                        <div class="recap-line">
+                            <span>@Model.NombreNuits nuit(s) &times; @Model.PrixParNuit.ToString("N0", CultureInfo.InvariantCulture) MAD</span>
+                            <strong>@Model.MontantTotal.ToString("N0", CultureInfo.InvariantCulture) MAD</strong>
+                        </div>
+                        <div class="recap-sub" style="margin:-4px 0 10px 0;">Petit-déjeuner inclus</div>
+
+                        <div class="recap-total">
+                            <span class="recap-total-label">Total du séjour</span>
+                            <span class="recap-total-price">@Model.MontantTotal.ToString("N0", CultureInfo.InvariantCulture) MAD</span>
+                        </div>
+                        <div class="recap-sub" style="text-align:right; margin:2px 0 0 0;">Taxes et frais inclus</div>
+
+                        <div class="no-charge-badge">
+                            &#10003; Aucun débit aujourd'hui
+                        </div>
+                    </div>
+
+                    <div class="card-box">
+                        <h4 class="section-heading" style="font-size:18px;">À votre écoute</h4>
+                        <p class="policy-text">
+                            Une demande particulière pour votre séjour ? Notre équipe se fera un plaisir de vous accompagner.
+                        </p>
+                        <a asp-controller="Home" asp-action="Contact" class="contact-link">Contacter le palais &#8599;</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll(".policy-tab").forEach(function (tab) {
+            tab.addEventListener("click", function () {
+                document.querySelectorAll(".policy-tab").forEach(function (t) { t.classList.remove("active"); });
+                tab.classList.add("active");
+                var target = tab.getAttribute("data-target");
+                document.getElementById("policy-garantie").style.display = (target === "garantie") ? "block" : "none";
+                document.getElementById("policy-annulation").style.display = (target === "annulation") ? "block" : "none";
+            });
+        });
+
+        var selectPays = document.getElementById("Nationalite");
+        var selectIndicatif = document.getElementById("IndicatifPays");
+
+        function synchroniserIndicatif() {
+            if (!selectPays || !selectIndicatif) { return; }
+            var option = selectPays.options[selectPays.selectedIndex];
+            var code = option ? option.getAttribute("data-indicatif") : null;
+            if (code) { selectIndicatif.value = code; }
+        }
+
+        if (selectPays) {
+            selectPays.addEventListener("change", synchroniserIndicatif);
+            synchroniserIndicatif();
+        }
+
+        var numCarte = document.getElementById("NumeroCarte");
+        var champCvv = document.getElementById("CodeSecurite");
+        var champExp = document.getElementById("DateExpiration");
+
+        function chiffres(valeur) { return (valeur || "").replace(/\D/g, ""); }
+
+        function marqueCarte(n) {
+            if (/^4/.test(n)) { return "visa"; }
+            if (/^(5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720)/.test(n)) { return "mastercard"; }
+            if (/^3[47]/.test(n)) { return "amex"; }
+            return "";
+        }
+
+        function luhn(n) {
+            var somme = 0, doubler = false;
+            for (var i = n.length - 1; i >= 0; i--) {
+                var d = parseInt(n.charAt(i), 10);
+                if (doubler) { d *= 2; if (d > 9) { d -= 9; } }
+                somme += d; doubler = !doubler;
+            }
+            return n.length > 0 && somme % 10 === 0;
+        }
+
+        function afficherErreur(champ, message) {
+            var span = champ.parentElement.querySelector(".text-danger");
+            if (span) { span.textContent = message; }
+        }
+
+        function verifierCarte() {
+            var n = chiffres(numCarte.value);
+            var m = marqueCarte(n);
+            var longueur = (m === "amex") ? 15 : 16;
+            if (!n) { afficherErreur(numCarte, "Ce champ est requis"); return false; }
+            if (!m) { afficherErreur(numCarte, "Carte non acceptée (Visa, Mastercard ou American Express)."); return false; }
+            if (n.length !== longueur || !luhn(n)) { afficherErreur(numCarte, "Numéro de carte invalide."); return false; }
+            afficherErreur(numCarte, ""); return true;
+        }
+
+        function verifierCvv() {
+            var m = marqueCarte(chiffres(numCarte.value));
+            var longueur = (m === "amex") ? 4 : 3;
+            var c = chiffres(champCvv.value);
+            if (!c) { afficherErreur(champCvv, "Ce champ est requis"); return false; }
+            if (c.length !== longueur) { afficherErreur(champCvv, "Le code doit contenir " + longueur + " chiffres."); return false; }
+            afficherErreur(champCvv, ""); return true;
+        }
+
+        function verifierExpiration() {
+            var d = chiffres(champExp.value);
+            if (d.length !== 4) { afficherErreur(champExp, "Date invalide (MM / AA)."); return false; }
+            var mois = parseInt(d.substring(0, 2), 10);
+            var an = 2000 + parseInt(d.substring(2), 10);
+            if (mois < 1 || mois > 12) { afficherErreur(champExp, "Mois invalide."); return false; }
+            var finMois = new Date(an, mois, 0, 23, 59, 59);
+            if (finMois < new Date()) { afficherErreur(champExp, "Cette carte est expirée."); return false; }
+            afficherErreur(champExp, ""); return true;
+        }
+
+        if (numCarte && champCvv && champExp) {
+            numCarte.addEventListener("input", function () {
+                var n = chiffres(numCarte.value);
+                var m = marqueCarte(n);
+                if (m === "amex") {
+                    n = n.substring(0, 15);
+                    numCarte.value = [n.substring(0, 4), n.substring(4, 10), n.substring(10)].filter(Boolean).join(" ");
+                } else {
+                    n = n.substring(0, 16);
+                    numCarte.value = (n.match(/.{1,4}/g) || []).join(" ");
+                }
+                champCvv.maxLength = (m === "amex") ? 4 : 3;
+                document.querySelectorAll(".card-logos span").forEach(function (s) { s.classList.remove("active-brand"); });
+                var cibles = { visa: ".logo-visa", mastercard: ".logo-mc", amex: ".logo-amex" };
+                if (cibles[m]) { document.querySelector(cibles[m]).classList.add("active-brand"); }
+            });
+
+            champCvv.addEvent

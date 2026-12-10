@@ -10,4 +10,12 @@
       <ProjectReference Include="..\Hotel.Core\Hotel.Core.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.1">
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        <PrivateAssets>all</PrivateAssets>
+      </PackageReference>
+      <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+    </ItemGroup>
+
 </Project>

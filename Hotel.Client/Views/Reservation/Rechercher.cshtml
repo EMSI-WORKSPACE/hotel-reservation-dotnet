@@ -1,0 +1,574 @@
+﻿@model IEnumerable<Hotel.Core.Models.Chambre>
+@{
+    ViewData["Title"] = "Réservation - Palais Aymara";
+    var typeActuel = ViewBag.Categorie as string ?? ViewBag.TypeHebergement as string ?? "Chambre";
+    var capaciteSelectionnee = ViewBag.Capacite as int?;
+}
+
+<style>
+    .resa-wrapper {
+        position: relative;
+        z-index: 20;
+        max-width: 1160px;
+        margin: 110px auto 48px auto;
+        padding: 0 16px;
+        font-family: Georgia, "Times New Roman", serif;
+        color: #2b2b2b;
+    }
+
+    /* Barre de recherche dorée */
+    .gold-search-bar {
+        background: #b5943f;
+        padding: 16px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .gold-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 120px;
+    }
+
+        .gold-field label {
+            color: #fff;
+            font-size: 11px;
+            letter-spacing: 0.4px;
+            font-family: Arial, sans-serif;
+        }
+
+        .gold-field input,
+        .gold-field select {
+            height: 36px;
+            padding: 4px 10px;
+            border: none;
+            border-radius: 2px;
+            background: #fff;
+            color: #222;
+            font-size: 13px;
+            font-family: Arial, sans-serif;
+        }
+
+    .gold-btn {
+        height: 36px;
+        padding: 0 22px;
+        background: #fff;
+        color: #8a6c23;
+        border: none;
+        border-radius: 2px;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.8px;
+        cursor: pointer;
+        text-transform: uppercase;
+        font-family: Arial, sans-serif;
+    }
+
+        .gold-btn:hover {
+            background: #f7f4ec;
+        }
+
+    /* Ligne "Affiner votre recherche" */
+    .refine-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 0 22px 0;
+        border-bottom: 1px solid #ece6d8;
+        margin-bottom: 24px;
+        font-family: Arial, sans-serif;
+    }
+
+    .refine-left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .refine-label {
+        font-size: 11px;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: #777;
+        font-weight: 600;
+    }
+
+    .refine-select {
+        min-width: 190px;
+        height: 38px;
+        padding: 0 12px;
+        border: 1px solid #dcd5c5;
+        border-radius: 2px;
+        background: #fff;
+        color: #333;
+        font-size: 13px;
+        font-family: Arial, sans-serif;
+    }
+
+    .refine-btn {
+        height: 38px;
+        padding: 0 20px;
+        background: #b5943f;
+        color: #fff;
+        border: none;
+        border-radius: 2px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        cursor: pointer;
+        font-family: Arial, sans-serif;
+    }
+
+        .refine-btn:hover {
+            background: #9f8033;
+        }
+
+    .refine-count {
+        font-size: 12px;
+        color: #777;
+    }
+
+    /* Carte chambre */
+    .suite-card {
+        background: #fff;
+        border: 1px solid #e6e0d2;
+        margin-bottom: 28px;
+    }
+
+    .suite-main {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .suite-photo-box {
+        position: relative;
+        flex: 0 0 360px;
+        min-height: 250px;
+        background: #1a1a1a;
+    }
+
+        .suite-photo-box img {
+            width: 100%;
+            height: 100%;
+            min-height: 250px;
+            max-height: 290px;
+            object-fit: cover;
+            display: block;
+        }
+
+    .suite-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #333;
+        font-size: 10px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 5px 10px;
+        font-family: Arial, sans-serif;
+    }
+
+    .suite-center {
+        flex: 1;
+        min-width: 260px;
+        padding: 20px 24px;
+        border-right: 1px solid #efeae0;
+    }
+
+    .suite-kicker {
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: #b5943f;
+        margin-bottom: 6px;
+        font-family: Arial, sans-serif;
+    }
+
+    .suite-title {
+        font-size: 26px;
+        font-weight: 500;
+        margin: 0 0 8px 0;
+        color: #222;
+    }
+
+    .suite-bullets {
+        margin: 12px 0 14px 0;
+        padding-left: 18px;
+        font-size: 13px;
+        line-height: 1.65;
+        color: #444;
+        font-family: Arial, sans-serif;
+    }
+
+    .suite-features {
+        font-size: 12px;
+        color: #666;
+        border-top: 1px solid #f2efe9;
+        padding-top: 10px;
+        font-family: Arial, sans-serif;
+    }
+
+    .suite-right {
+        flex: 0 0 220px;
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        text-align: right;
+    }
+
+    .price-label {
+        font-size: 11px;
+        color: #777;
+        font-family: Arial, sans-serif;
+    }
+
+    .price-amount {
+        font-size: 28px;
+        color: #222;
+        margin: 4px 0;
+    }
+
+    .price-sub {
+        font-size: 11px;
+        color: #777;
+        font-family: Arial, sans-serif;
+    }
+
+    /* Même style sobre que .details-toggle-btn */
+    .btn-reserver,
+    .details-toggle-btn {
+        position: relative;
+        z-index: 30;
+        background: none;
+        border: none;
+        color: #8a6c23;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        cursor: pointer;
+        padding: 6px 0;
+        text-decoration: none;
+        font-family: Arial, sans-serif;
+        display: inline-block;
+    }
+
+        .btn-reserver:hover,
+        .details-toggle-btn:hover {
+            color: #6f561b;
+            text-decoration: underline;
+        }
+
+    .suite-right-actions {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+    }
+
+    /* Section dépliable : Détails supplémentaires */
+    .extra-details-box {
+        display: none;
+        background: #faf8f3;
+        border-top: 1px solid #e6e0d2;
+        padding: 20px 24px;
+    }
+
+        .extra-details-box.open {
+            display: block !important;
+        }
+
+    .extra-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .extra-card {
+        width: 220px;
+    }
+
+        .extra-card img {
+            width: 100%;
+            height: 145px;
+            object-fit: cover;
+            display: block;
+            margin-bottom: 8px;
+            border-radius: 2px;
+        }
+
+        .extra-card h5 {
+            margin: 0 0 4px 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #222;
+        }
+
+        .extra-card p {
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #666;
+            font-family: Arial, sans-serif;
+        }
+
+    .extra-details-footer {
+        margin-top: 18px;
+        padding-top: 12px;
+        border-top: 1px solid #e6e0d2;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    @@media (max-width: 900px) {
+        .suite-right {
+            flex: 1 1 100%;
+            text-align: left;
+            border-top: 1px solid #efeae0;
+        }
+
+        .suite-right-actions {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="resa-wrapper">
+    <form asp-controller="Reservation" asp-action="Rechercher" method="get">
+        <!-- Barre dorée -->
+        <div class="gold-search-bar">
+            <div class="gold-field">
+                <label>Date d'arrivée</label>
+                <input type="date" name="dateArrivee" value="@ViewBag.DateArrivee" />
+            </div>
+
+            <div class="gold-field">
+                <label>Date de départ</label>
+                <input type="date" name="dateDepart" value="@ViewBag.DateDepart" />
+            </div>
+
+            <div class="gold-field">
+                <label>Adultes</label>
+                <input type="number" name="adultes" min="0" max="5" value="@ViewBag.Adultes" />
+            </div>
+
+            <div class="gold-field">
+                <label>Enfants</label>
+                <input type="number" name="enfants" min="0" max="5" value="@ViewBag.Enfants" />
+            </div>
+
+            <div class="gold-field">
+                <label>Type de lit</label>
+                <select name="optionLit">
+                    <option value="">Type de lit</option>
+                    <option value="1 lit double" selected="@(ViewBag.OptionLit == "1 lit double")">1 lit double</option>
+                    <option value="2 lits séparés" selected="@(ViewBag.OptionLit == "2 lits séparés")">2 lits séparés</option>
+                </select>
+            </div>
+
+            <button type="submit" class="gold-btn">Rechercher</button>
+        </div>
+
+        <!-- Ligne "Affiner votre recherche" -->
+        <div class="refine-bar">
+            <div class="refine-left">
+                <span class="refine-label">Affiner votre recherche</span>
+
+                <select name="categorie" class="refine-select" aria-label="Type d'hébergement">
+                    <option value="Chambre" selected="@(typeActuel == "Chambre")">Chambre</option>
+                    <option value="Suite" selected="@(typeActuel == "Suite")">Suite</option>
+                    <option value="Villa" selected="@(typeActuel == "Villa")">Villa</option>
+                </select>
+
+                <select name="capacite" class="refine-select" aria-label="Capacité">
+                    <option value="" selected="@(capaciteSelectionnee == null)">Capacité</option>
+                    <option value="1" selected="@(capaciteSelectionnee == 1)">1 personne</option>
+                    <option value="2" selected="@(capaciteSelectionnee == 2)">2 personnes</option>
+                    <option value="3" selected="@(capaciteSelectionnee == 3)">3 personnes</option>
+                    <option value="4" selected="@(capaciteSelectionnee == 4)">4 personnes</option>
+                    <option value="5" selected="@(capaciteSelectionnee == 5)">5 personnes</option>
+                    <option value="6" selected="@(capaciteSelectionnee == 6)">6 personnes</option>
+                </select>
+
+                <button type="submit" class="refine-btn">Chercher</button>
+            </div>
+
+            <div class="refine-count">
+                @Model.Count() chambre(s) trouvée(s)
+            </div>
+        </div>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <p>Aucune chambre ne correspond à vos critères pour le moment.</p>
+    }
+    else
+    {
+        foreach (var chambre in Model)
+        {
+            var typeChambre = chambre.TypeChambre;
+            var nomType = !string.IsNullOrWhiteSpace(typeChambre?.Nom) ? typeChambre!.Nom : "Chambre";
+            var capacite = typeChambre?.Capacite ?? 2;
+            var prixNuit = typeChambre?.Tarifs?.FirstOrDefault()?.PrixParNuit ?? typeChambre?.PrixBase ?? 0m;
+
+            var imagePrincipaleObj = typeChambre?.Images?.FirstOrDefault(i => i.EstPrincipale)
+                                    ?? typeChambre?.Images?.FirstOrDefault();
+            var cheminBrut = imagePrincipaleObj?.Chemin;
+            var nomFichierImage = string.IsNullOrWhiteSpace(cheminBrut)
+                ? "chambre1.jpeg"
+                : cheminBrut.Trim();
+            var imgPrincipale = nomFichierImage.StartsWith("/")
+                ? nomFichierImage
+                : $"/images/{nomFichierImage}";
+
+            <article class="suite-card">
+                <div class="suite-main">
+                    <div class="suite-photo-box">
+                        <span class="suite-badge">@nomType</span>
+                        <img src="@imgPrincipale" alt="@nomType @chambre.Numero" />
+                    </div>
+
+                    <div class="suite-center">
+                        <div class="suite-kicker">Collection Palais Aymara</div>
+                        <h3 class="suite-title">@nomType — N° @chambre.Numero</h3>
+
+                        <ul class="suite-bullets">
+                            <li>Étage : @chambre.Etage</li>
+                            <li>Capacité : @capacite hôte(s)</li>
+                            @if (!string.IsNullOrWhiteSpace(typeChambre?.Description))
+                            {
+                                <li>@typeChambre!.Description</li>
+                            }
+                        </ul>
+
+                        <div class="suite-features">
+                            <strong>Équipements :</strong> Wi-Fi · @capacite Hôtes · Baignoire et douche · Espace de travail (Bureau) · Enceintes Bluetooth
+                        </div>
+                    </div>
+
+                    <div class="suite-right">
+                        <div>
+                            <div class="price-label">À partir de</div>
+                            <div class="price-amount">@prixNuit.ToString("N0") MAD</div>
+                            <div class="price-sub">/ nuit · taxes comprises</div>
+
+                            <div class="suite-right-actions">
+                                <a asp-controller="Coordonnees"
+                                   asp-action="Index"
+                                   asp-route-type="@nomType"
+                                   asp-route-id="@chambre.Id"
+                                   asp-route-dateArrivee="@ViewBag.DateArrivee"
+                                   asp-route-dateDepart="@ViewBag.DateDepart"
+                                   asp-route-adultes="@ViewBag.Adultes"
+                                   asp-route-enfants="@ViewBag.Enfants"
+                                   class="btn-reserver">
+                                    Réserver
+                                </a>
+
+                                <button type="button" class="details-toggle-btn">
+                                    Afficher détails &#9662;
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="extra-details-box">
+                    @if (nomFichierImage.Contains("chambreblanche", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <div class="extra-grid">
+                            <div class="extra-card">
+                                <img src="/images/detailblanche.png" alt="Baignoire et salle de bain" />
+                                <h5>Baignoire &amp; Bien-être</h5>
+                                <p>Un espace de bien-être épuré avec baignoire îlot et lignes contemporaines.</p>
+                            </div>
+                            <div class="extra-card">
+                                <img src="/images/dressingblanc.jpeg" alt="Dressing privatif" />
+                                <h5>Dressing Privatif</h5>
+                                <p>Une penderie sur mesure en bois chaleureux avec éclairage d'ambiance intégré.</p>
+                            </div>
+                        </div>
+                    }
+                    else if (nomFichierImage.Contains("chambretraditionnelle", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <div class="extra-grid">
+                            <div class="extra-card">
+                                <img src="/images/hammamtraditionnele.png" alt="Hammam Traditionnel" />
+                                <h5>Hammam Traditionnel</h5>
+                                <p>Un espace de détente et de vapeur privatif, conçu dans la pure tradition marocaine.</p>
+                            </div>
+                            <div class="extra-card">
+                                <img src="/images/cheminetraditionnelle.jpeg" alt="Coin salon avec cheminée" />
+                                <h5>Coin Salon &amp; Cheminée</h5>
+                                <p>Un espace intime et chaleureux avec une cheminée d'angle traditionnelle et des banquettes confortables pour deux personnes.</p>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="extra-grid">
+                            <div class="extra-card">
+                                <img src="/images/bureau1.jpeg" alt="Espace bureau" />
+                                <h5>Espace Bureau</h5>
+                                <p>Un coin travail intimiste aux finitions soignées, pensé pour le calme et la concentration.</p>
+                            </div>
+                            <div class="extra-card">
+                                <img src="/images/vue1.jpeg" alt="Vue de jardin" />
+                                <h5>Vue de Jardin</h5>
+                                <p>Une ouverture lumineuse offrant une vue apaisante sur le jardin et l'architecture du palais.</p>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="extra-details-footer">
+                        <a asp-controller="Coordonnees"
+                           asp-action="Index"
+                           asp-route-type="@nomType"
+                           asp-route-id="@chambre.Id"
+                           asp-route-dateArrivee="@ViewBag.DateArrivee"
+                           asp-route-dateDepart="@ViewBag.DateDepart"
+                           asp-route-adultes="@ViewBag.Adultes"
+                           asp-route-enfants="@ViewBag.Enfants"
+                           class="btn-reserver">
+                            Réserver
+                        </a>
+                    </div>
+                </div>
+            </article>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var buttons = document.querySelectorAll(".details-toggle-btn");
+            buttons.forEach(function (button) {
+                button.addEventListener("click", function () {
+                    var card = button.closest(".suite-card");
+                    if (!card) {
+                        return;
+                    }
+                    var box = card.querySelector(".extra-details-box");
+                    if (!box) {
+                        return;
+                    }
+                    var isOpen = box.classList.toggle("open");
+                    button.innerHTML = isOpen ? "Masquer détails &#9652;" : "Afficher détails &#9662;";
+                });
+            });
+        });
+    </script>
+}

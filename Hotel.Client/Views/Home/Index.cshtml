@@ -1,8 +1,172 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Accueil";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero-section" style="background-image: url('@Url.Content("~/images/acceuilPalais.png")');">
+    <div class="hero-overlay"></div>
+
+    <div class="hero-content">
+        <p class="hero-tagline">UN PALAIS, MILLE ÉMOTIONS</p>
+        <h1 class="hero-title">L’exception, en héritage.</h1>
+        <p class="hero-bottom-text">UNE PARENTHÈSE HORS DU TEMPS, À MARRAKECH</p>
+    </div>
+
+    <form class="booking-bar" asp-controller="Reservation" asp-action="Rechercher" method="get">
+        <div class="booking-field">
+            <label for="DateArrivee">Date d'arrivée</label>
+            <input type="text" id="DateArrivee" name="DateArrivee" class="js-date" placeholder="Choisir une date" autocomplete="off" />
+        </div>
+        <div class="booking-divider"></div>
+        <div class="booking-field">
+            <label for="DateDepart">Date de départ</label>
+            <input type="text" id="DateDepart" name="DateDepart" class="js-date" placeholder="Choisir une date" autocomplete="off" />
+        </div>
+        <div class="booking-divider"></div>
+        <div class="booking-field">
+            <label for="NombrePersonnes">Chambres &amp; Personnes</label>
+            <select id="NombrePersonnes" name="NombrePersonnes">
+                <option value="2">1 chambre · 2 adultes</option>
+                <option value="1">1 chambre · 1 adulte</option>
+                <option value="4">2 chambres · 4 adultes</option>
+            </select>
+        </div>
+        <button type="submit" class="btn-rechercher">RECHERCHER <span aria-hidden="true">→</span></button>
+    </form>
+</section>
+
+<section class="presentation-section">
+    <div class="container palais-container">
+        <div class="section-header-center">
+            <div class="gold-vertical-line"></div>
+            <h2 class="section-brand-title">PALAIS AYMARA</h2>
+            <p class="section-brand-sub">UN PALAIS À L'ATMOSPHÈRE SINGULIÈRE</p>
+        </div>
+
+        <div class="row align-items-center g-5 mt-3">
+            <div class="col-lg-6">
+                <h3 class="editorial-heading">L’élégance d’un palais.<br />L’intimité d’une maison.</h3>
+                <p class="editorial-text">Au cœur de Marrakech, le Palais Aymara révèle un Maroc intemporel, où la beauté des lieux se mêle à la douceur d’un accueil sincère.</p>
+                <p class="editorial-text">Derrière ses arches sculptées, patios secrets et jardins de palmiers composent un refuge rare. Zelliges, bois précieux et étoffes délicates célèrent le savoir-faire des artisans marocains.</p>
+                <p class="editorial-text">Ici, chaque séjour se vit à son propre rythme. Un réveil paisible, un thé à l’ombre des orangers, une soirée sous les étoiles. Le luxe, simplement, là où le temps s’efface.</p>
+                <a href="#hebergement" class="link-decouvrir">DÉCOUVRIR LE PALAIS <span>&#8964;</span></a>
+            </div>
+            <div class="col-lg-6 d-flex justify-content-center justify-content-lg-end">
+                <div class="arch-frame">
+                    <img src="~/images/accueilriad.png" alt="Patio intérieur du Palais Aymara" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="hebergement" class="hebergement-section">
+    <div class="container palais-container">
+        <div class="section-header-center">
+            <h2 class="section-brand-title">CHAMBRES</h2>
+            <div class="hebergement-tabs">
+                <button type="button"
+                        class="tab-item active"
+                        data-type="Chambre"
+                        data-desc="Des matières nobles, une lumière douce et l’âme du Maroc dans chaque détail. Nos chambres vous invitent à savourer un art de vivre aussi raffiné qu’apaisant."
+                        data-sub="Palais Aymara"
+                        data-title="Chambres de prestige"
+                        data-img="@Url.Content("~/images/chambreaccueil.png")"
+                        data-counter="01 / 01">
+                    CHAMBRES
+                </button>
+            </div>
+        </div>
+
+        <div class="hebergement-intro-row">
+            <p class="hebergement-desc" id="hebergementDesc">Des matières nobles, une lumière douce et l’âme du Maroc dans chaque détail.<br />Nos chambres vous invitent à savourer un art de vivre aussi raffiné qu’apaisant.</p>
+            <a id="btnReserverSejour" asp-controller="Reservation" asp-action="Rechercher" asp-route-typeChambre="Chambre" class="btn-bordeaux">RÉSERVEZ VOTRE SÉJOUR</a>
+        </div>
+
+        <div class="hebergement-showcase">
+            <img id="hebergementImg" src="~/images/chambreaccueil.png" alt="Chambres de prestige du Palais Aymara" />
+            <div class="showcase-caption">
+                <span class="showcase-sub" id="hebergementSub">Palais Aymara</span>
+                <span class="showcase-title" id="hebergementTitle">Chambres de prestige</span>
+                <span class="showcase-counter" id="hebergementCounter">01 / 01</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const today = new Date().toISOString().split("T")[0];
+            const arrEl = document.getElementById("DateArrivee");
+            const depEl = document.getElementById("DateDepart");
+
+            if (arrEl instanceof HTMLInputElement && depEl instanceof HTMLInputElement) {
+                const dateInputs = document.querySelectorAll(".js-date");
+                dateInputs.forEach(function (el) {
+                    if (!(el instanceof HTMLInputElement)) return;
+
+                    el.addEventListener("focus", function () {
+                        el.type = "date";
+                        el.min = (el === depEl && arrEl.value) ? arrEl.value : today;
+                        try {
+                            el.showPicker();
+                        } catch (e) {
+                            // Ignore si non supporté
+                        }
+                    });
+
+                    el.addEventListener("blur", function () {
+                        if (!el.value) {
+                            el.type = "text";
+                        }
+                    });
+                });
+
+                arrEl.addEventListener("change", function () {
+                    if (depEl.value && depEl.value < arrEl.value) {
+                        depEl.value = "";
+                    }
+                });
+            }
+
+            const tabs = document.querySelectorAll(".hebergement-tabs .tab-item");
+            const descEl = document.getElementById("hebergementDesc");
+            const subEl = document.getElementById("hebergementSub");
+            const titleEl = document.getElementById("hebergementTitle");
+            const counterEl = document.getElementById("hebergementCounter");
+            const imgEl = document.getElementById("hebergementImg");
+            const btnReserver = document.getElementById("btnReserverSejour");
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener("click", function () {
+                    const type = tab.getAttribute("data-type");
+
+                    tabs.forEach(function (t) {
+                        t.classList.remove("active");
+                    });
+                    tab.classList.add("active");
+
+                    const desc = tab.getAttribute("data-desc");
+                    const sub = tab.getAttribute("data-sub");
+                    const title = tab.getAttribute("data-title");
+                    const img = tab.getAttribute("data-img");
+                    const counter = tab.getAttribute("data-counter");
+
+                    if (descEl && desc) descEl.textContent = desc;
+                    if (subEl && sub) subEl.textContent = sub;
+                    if (titleEl && title) titleEl.textContent = title;
+                    if (counterEl && counter) counterEl.textContent = counter;
+
+                    if (imgEl instanceof HTMLImageElement && img) {
+                        imgEl.src = img;
+                        if (title) imgEl.alt = title;
+                    }
+                    if (btnReserver instanceof HTMLAnchorElement && type) {
+                        btnReserver.href = '@Url.Action("Rechercher", "Reservation")' + '?typeChambre=' + encodeURIComponent(type);
+                    }
+                });
+            });
+        });
+    </script>
+}

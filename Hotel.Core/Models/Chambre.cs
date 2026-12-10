@@ -1,11 +1,9 @@
-using Hotel.Core.Enums;
-
 namespace Hotel.Core.Models;
 
 public class Chambre
 {
     public int Id { get; set; }
-    public string Numero { get; set; } = "";
+    public string Numero { get; set; } = string.Empty;
     public int Etage { get; set; }
     public bool EstActive { get; set; } = true;
 

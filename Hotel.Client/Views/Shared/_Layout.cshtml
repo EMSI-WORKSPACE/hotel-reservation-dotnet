@@ -1,50 +1,99 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="fr" dir="ltr">
 <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>@ViewData["Title"] - Hotel.Client</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
-    <link rel="stylesheet" href="~/Hotel.Client.styles.css" asp-append-version="true"/>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Palais Aymara</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        .palais-nav-left a {
+            color: #8a6c23 !important;
+            background-color: transparent !important;
+            border-bottom: 2px solid transparent;
+            text-decoration: none !important;
+            font-weight: 600;
+        }
+
+            .palais-nav-left a:hover,
+            .palais-nav-left a:focus,
+            .palais-nav-left a.active {
+                color: #b5943f !important;
+                border-bottom-color: #b5943f;
+            }
+    </style>
 </head>
 <body>
-<header>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-        <div class="container-fluid">
-            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Hotel.Client</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                    </li>
-                </ul>
+    <header class="palais-header">
+        <nav class="palais-header-inner">
+            <div class="palais-nav-left">
+                <a asp-controller="Home" asp-action="Index" asp-route-tab="chambres" asp-fragment="hebergement">CHAMBRES</a>
             </div>
-        </div>
-    </nav>
-</header>
-<div class="container">
-    <main role="main" class="pb-3">
+
+            <a class="palais-logo" asp-controller="Home" asp-action="Index">
+                <span class="palais-logo-main">PALAIS AYMARA</span>
+                <span class="palais-logo-sub">MARRAKECH · MAROC</span>
+            </a>
+
+            <div class="palais-nav-right">
+                <div class="palais-lang-dropdown">
+                    <button type="button" class="palais-lang-btn" id="langBtn">
+                        <span id="langCurrent">FR</span>
+                        <svg width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.2" /></svg>
+                    </button>
+                    <ul class="palais-lang-menu" id="langMenu">
+                        <li data-lang="fr">Français</li>
+                        <li data-lang="en">English</li>
+                        <li data-lang="ar">العربية</li>
+                        <li data-lang="es">Español</li>
+                    </ul>
+                </div>
+                <a class="palais-btn-connexion" asp-controller="Compte" asp-action="Connexion">CONNEXION</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="palais-main">
         @RenderBody()
     </main>
-</div>
 
-<footer class="border-top footer text-muted">
-    <div class="container">
-        &copy; 2026 - Hotel.Client - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-    </div>
-</footer>
-<script src="~/lib/jquery/dist/jquery.min.js"></script>
-<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-<script src="~/js/site.js" asp-append-version="true"></script>
-@await RenderSectionAsync("Scripts", required: false)
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        (function () {
+            const langBtn = document.getElementById("langBtn");
+            const langMenu = document.getElementById("langMenu");
+            const langCurrent = document.getElementById("langCurrent");
+
+            if (langBtn && langMenu) {
+                langBtn.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    langMenu.classList.toggle("open");
+                });
+
+                langMenu.querySelectorAll("li[data-lang]").forEach(function (item) {
+                    item.addEventListener("click", function () {
+                        const code = item.getAttribute("data-lang");
+                        if (langCurrent && code) {
+                            langCurrent.textContent = code.toUpperCase();
+                        }
+                        document.documentElement.setAttribute("dir", code === "ar" ? "rtl" : "ltr");
+                        langMenu.classList.remove("open");
+                    });
+                });
+
+                document.addEventListener("click", function () {
+                    langMenu.classList.remove("open");
+                });
+            }
+        })();
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
-</html>
+</html> 
