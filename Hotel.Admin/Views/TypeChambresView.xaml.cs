@@ -1,0 +1,123 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using Hotel.Admin.Dialogs;
+using Hotel.Core.Models;
+using Hotel.Core.Services;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Hotel.Admin.Views;
+
+public partial class TypeChambresView : UserControl
+{
+    private readonly ITypeChambreService _service;
+    private string _sortBy = "Nom";
+    private bool _descending;
+    private bool _loading;
+
+    public TypeChambresView(ITypeChambreService service)
+    {
+        InitializeComponent();
+        _service = service;
+        UpdateButtons();
+    }
+
+    private TypeChambre? Selected => Grid.SelectedItem as TypeChambre;
+
+    private async void UserControl_Loaded(object sender, RoutedEventArgs e) => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        if (_loading) return;
+        _loading = true;
+        UpdateButtons();
+        try
+        {
+            var result = await _service.SearchAsync(Search.Text, _sortBy, _descending, Pager.Page, Pager.PageSize);
+            Grid.ItemsSource = result.Items;
+            Pager.Update(result);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Could not load room types: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _loading = false;
+            UpdateButtons();
+        }
+    }
+
+    private void UpdateButtons()
+    {
+        AddButton.IsEnabled = !_loading;
+        EditButton.IsEnabled = DeleteButton.IsEnabled = !_loading && Selected is not null;
+    }
+
+    private async void Search_SearchChanged(object? sender, EventArgs e)
+    {
+        Pager.Reset();
+        await LoadAsync();
+    }
+
+    private async void Pager_PageChanged(object? sender, EventArgs e) => await LoadAsync();
+
+    // Sorting is done by the service (database), not by the DataGrid
+    private async void Grid_Sorting(object sender, DataGridSortingEventArgs e)
+    {
+        e.Handled = true;
+        var key = e.Column.SortMemberPath;
+        _descending = _sortBy == key && !_descending;
+        _sortBy = key;
+        foreach (var column in Grid.Columns) column.SortDirection = null;
+        e.Column.SortDirection = _descending ? ListSortDirection.Descending : ListSortDirection.Ascending;
+        await LoadAsync();
+    }
+
+    private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateButtons();
+
+    private async void Grid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (Selected is not null) await OpenDialogAsync(Selected);
+    }
+
+    private async void Add_Click(object sender, RoutedEventArgs e) => await OpenDialogAsync(null);
+
+    private async void Edit_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not null) await OpenDialogAsync(Selected);
+    }
+
+    private async Task OpenDialogAsync(TypeChambre? type)
+    {
+        var dialog = App.Services.GetRequiredService<TypeChambreDialog>();
+        dialog.Owner = Window.GetWindow(this);
+        dialog.Init(type);
+        if (dialog.ShowDialog() == true) await LoadAsync();
+    }
+
+    private async void Delete_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } type) return;
+
+        var answer = MessageBox.Show(
+            $"Delete room type \"{type.Nom}\"?\nIts tariffs and images will also be deleted.",
+            "Confirm delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+
+        try
+        {
+            await _service.DeleteIfUnusedAsync(type.Id);
+            await LoadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show(ex.Message, "Cannot delete", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Delete failed: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+}

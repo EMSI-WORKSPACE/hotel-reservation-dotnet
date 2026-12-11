@@ -1,4 +1,6 @@
 ﻿using System.Windows;
+using Hotel.Admin.Dialogs;
+using Hotel.Admin.Views;
 using Hotel.Admin.Windows;
 using Hotel.Core.Data;
 using Hotel.Core.Services;
@@ -18,6 +20,10 @@ public partial class App : Application
         sc.AddHotelData(DbConfig.ConnectionString());
         sc.AddTransient<LoginWindow>();
         sc.AddTransient<MainWindow>();
+
+        // Room types / rooms / images (Smail)
+        sc.AddTransient<TypeChambresView>();
+        sc.AddTransient<TypeChambreDialog>();
         Services = sc.BuildServiceProvider();
 
         try
