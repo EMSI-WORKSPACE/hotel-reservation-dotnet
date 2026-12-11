@@ -24,6 +24,7 @@ public partial class App : Application
         // Room types / rooms / images (Smail)
         sc.AddTransient<TypeChambresView>();
         sc.AddTransient<TypeChambreDialog>();
+        sc.AddTransient<ChambresView>();
         Services = sc.BuildServiceProvider();
 
         try

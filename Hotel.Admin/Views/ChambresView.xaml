@@ -1,0 +1,40 @@
+<UserControl x:Class="Hotel.Admin.Views.ChambresView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Hotel.Admin.Controls"
+             Loaded="UserControl_Loaded">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Rooms" Style="{StaticResource PageTitle}"/>
+
+        <!-- Toolbar: search + filters on the left, actions on the right -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <controls:SearchBar x:Name="Search" Width="240" Placeholder="Search number or type..."
+                                    SearchChanged="Search_SearchChanged"/>
+                <ComboBox x:Name="TypeFilter" Width="170" Margin="8,0,0,0" DisplayMemberPath="Name"
+                          SelectionChanged="Filter_SelectionChanged"/>
+                <ComboBox x:Name="StatusFilter" Width="120" Margin="8,0,0,0" SelectionChanged="Filter_SelectionChanged">
+                    <ComboBoxItem Content="All statuses" IsSelected="True"/>
+                    <ComboBoxItem Content="Active"/>
+                    <ComboBoxItem Content="Inactive"/>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="ToggleButton" Content="Deactivate" Style="{StaticResource SecondaryButton}" Click="Toggle_Click"/>
+            </StackPanel>
+        </DockPanel>
+
+        <controls:PaginationBar x:Name="Pager" DockPanel.Dock="Bottom" Margin="0,12,0,0" PageChanged="Pager_PageChanged"/>
+
+        <DataGrid x:Name="Grid" Sorting="Grid_Sorting" SelectionChanged="Grid_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Number" Binding="{Binding Numero}" SortMemberPath="Numero" Width="*"/>
+                <DataGridTextColumn Header="Floor" Binding="{Binding Etage}" SortMemberPath="Etage" Width="*"/>
+                <DataGridTextColumn Header="Type" Binding="{Binding TypeChambre.Nom}" SortMemberPath="Type" Width="2*"/>
+                <DataGridTextColumn Header="Capacity" Binding="{Binding TypeChambre.Capacite}" CanUserSort="False" Width="*"/>
+                <DataGridTextColumn Header="Base price / night" Binding="{Binding TypeChambre.PrixBase, StringFormat=N2}" SortMemberPath="Prix" Width="1.5*"/>
+                <DataGridCheckBoxColumn Header="Active" Binding="{Binding EstActive}" SortMemberPath="EstActive" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>
