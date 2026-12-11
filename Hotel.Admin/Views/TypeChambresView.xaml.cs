@@ -52,7 +52,7 @@ public partial class TypeChambresView : UserControl
     private void UpdateButtons()
     {
         AddButton.IsEnabled = !_loading;
-        EditButton.IsEnabled = DeleteButton.IsEnabled = !_loading && Selected is not null;
+        EditButton.IsEnabled = DeleteButton.IsEnabled = ImagesButton.IsEnabled = !_loading && Selected is not null;
     }
 
     private async void Search_SearchChanged(object? sender, EventArgs e)
@@ -95,6 +95,15 @@ public partial class TypeChambresView : UserControl
         dialog.Owner = Window.GetWindow(this);
         dialog.Init(type);
         if (dialog.ShowDialog() == true) await LoadAsync();
+    }
+
+    private void Images_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } type) return;
+        var dialog = App.Services.GetRequiredService<ImagesChambreDialog>();
+        dialog.Owner = Window.GetWindow(this);
+        dialog.Init(type);
+        dialog.ShowDialog();
     }
 
     private async void Delete_Click(object sender, RoutedEventArgs e)

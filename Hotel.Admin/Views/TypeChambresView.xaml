@@ -13,6 +13,7 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button x:Name="AddButton" Content="+ Add" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="Add_Click"/>
                 <Button x:Name="EditButton" Content="Edit" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="Edit_Click"/>
+                <Button x:Name="ImagesButton" Content="Images" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="Images_Click"/>
                 <Button x:Name="DeleteButton" Content="Delete" Style="{StaticResource DangerButton}" Click="Delete_Click"/>
             </StackPanel>
         </DockPanel>
