@@ -20,13 +20,17 @@
                 </ComboBox>
             </StackPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button x:Name="ToggleButton" Content="Deactivate" Style="{StaticResource SecondaryButton}" Click="Toggle_Click"/>
+                <Button x:Name="AddButton" Content="+ Add" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="Add_Click"/>
+                <Button x:Name="EditButton" Content="Edit" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="Edit_Click"/>
+                <Button x:Name="ToggleButton" Content="Deactivate" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="Toggle_Click"/>
+                <Button x:Name="DeleteButton" Content="Delete" Style="{StaticResource DangerButton}" Click="Delete_Click"/>
             </StackPanel>
         </DockPanel>
 
         <controls:PaginationBar x:Name="Pager" DockPanel.Dock="Bottom" Margin="0,12,0,0" PageChanged="Pager_PageChanged"/>
 
-        <DataGrid x:Name="Grid" Sorting="Grid_Sorting" SelectionChanged="Grid_SelectionChanged">
+        <DataGrid x:Name="Grid" Sorting="Grid_Sorting" MouseDoubleClick="Grid_MouseDoubleClick"
+                  SelectionChanged="Grid_SelectionChanged">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Number" Binding="{Binding Numero}" SortMemberPath="Numero" Width="*"/>
                 <DataGridTextColumn Header="Floor" Binding="{Binding Etage}" SortMemberPath="Etage" Width="*"/>

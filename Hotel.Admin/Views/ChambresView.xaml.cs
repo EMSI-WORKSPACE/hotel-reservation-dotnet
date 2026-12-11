@@ -1,8 +1,11 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using Hotel.Admin.Dialogs;
 using Hotel.Core.Models;
 using Hotel.Core.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Admin.Views;
 
@@ -88,7 +91,8 @@ public partial class ChambresView : UserControl
     private void UpdateButtons()
     {
         var hasSelection = !_loading && Selected is not null;
-        ToggleButton.IsEnabled = hasSelection;
+        AddButton.IsEnabled = !_loading;
+        EditButton.IsEnabled = ToggleButton.IsEnabled = DeleteButton.IsEnabled = hasSelection;
         ToggleButton.Content = Selected is { EstActive: false } ? "Activate" : "Deactivate";
     }
 
@@ -138,6 +142,65 @@ public partial class ChambresView : UserControl
         catch (Exception ex)
         {
             MessageBox.Show($"{verb} failed: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void Grid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (Selected is not null) await OpenDialogAsync(Selected);
+    }
+
+    private async void Add_Click(object sender, RoutedEventArgs e) => await OpenDialogAsync(null);
+
+    private async void Edit_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not null) await OpenDialogAsync(Selected);
+    }
+
+    private async Task OpenDialogAsync(Chambre? room)
+    {
+        var dialog = App.Services.GetRequiredService<ChambreDialog>();
+        dialog.Owner = Window.GetWindow(this);
+        dialog.Init(room);
+        if (dialog.ShowDialog() == true) await LoadAsync();
+    }
+
+    // Rooms with reservations are never deleted: the user is offered to deactivate instead
+    private async void Delete_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } room) return;
+        try
+        {
+            if (await _rooms.HasReservationsAsync(room.Id))
+            {
+                if (!room.EstActive)
+                {
+                    MessageBox.Show($"Room {room.Numero} has reservations and cannot be deleted. It is already inactive.",
+                        "Cannot delete", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+                if (MessageBox.Show($"Room {room.Numero} has reservations and cannot be deleted.\nDeactivate it instead?",
+                        "Cannot delete", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                {
+                    await _rooms.SetActiveAsync(room.Id, false);
+                    await LoadAsync();
+                }
+                return;
+            }
+
+            if (MessageBox.Show($"Delete room {room.Numero}?\nIts unavailability periods will also be deleted.",
+                    "Confirm delete", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+
+            await _rooms.DeleteIfUnusedAsync(room.Id);
+            await LoadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show(ex.Message, "Cannot delete", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Delete failed: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 }

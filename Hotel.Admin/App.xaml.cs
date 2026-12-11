@@ -25,6 +25,7 @@ public partial class App : Application
         sc.AddTransient<TypeChambresView>();
         sc.AddTransient<TypeChambreDialog>();
         sc.AddTransient<ChambresView>();
+        sc.AddTransient<ChambreDialog>();
         Services = sc.BuildServiceProvider();
 
         try
