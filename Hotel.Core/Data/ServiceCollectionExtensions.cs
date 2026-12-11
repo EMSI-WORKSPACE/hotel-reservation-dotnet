@@ -13,6 +13,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IChambreService, ChambreService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITypeChambreService, TypeChambreService>();
+        services.AddScoped<IImageChambreService, ImageChambreService>();
         
         return services;
     }
