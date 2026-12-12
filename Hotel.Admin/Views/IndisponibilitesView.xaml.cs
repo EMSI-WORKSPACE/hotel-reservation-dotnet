@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Hotel.Admin.Helpers;
 using Hotel.Admin.Dialogs;
 using Hotel.Core.Models;
 using Hotel.Core.Services;
@@ -160,4 +161,19 @@ public partial class IndisponibilitesView : UserControl
             MessageBox.Show("Delete failed: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
+
+    // ===== Export (all pages, current filters and sort) =====
+    private static readonly ExportColumn<Indisponibilite>[] ExportColumns =
+    [
+        new("Room", i => i.Chambre.Numero),
+        new("From", i => i.DateDebut),
+        new("AvailableAgain", i => i.DateFin),
+        new("Reason", i => i.Motif)
+    ];
+
+    private async void Export_Click(object sender, RoutedEventArgs e) =>
+        await ExportHelper.ExportListAsync(this, ExportButton, "unavailability", "Unavailability",
+            async () => (await _service.SearchAsync(Search.Text, SelectedRoomId, UpcomingBox.IsChecked == true,
+                _sortBy, _descending, 1, int.MaxValue)).Items,
+            ExportColumns);
 }

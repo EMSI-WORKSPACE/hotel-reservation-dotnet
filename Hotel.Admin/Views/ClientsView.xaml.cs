@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using Hotel.Admin.Helpers;
 using Hotel.Core.Services;
 
 namespace Hotel.Admin.Views;
@@ -176,4 +177,24 @@ public partial class ClientsView : UserControl
             MessageBox.Show("Delete failed: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
+
+    // ===== Export (all pages, current filters and sort) =====
+    private static readonly ExportColumn<ClientListItem>[] ExportColumns =
+    [
+        new("LastName", c => c.Nom),
+        new("FirstName", c => c.Prenom),
+        new("Email", c => c.Email),
+        new("Phone", c => c.Telephone),
+        new("CIN", c => c.Cin),
+        new("Nationality", c => c.Nationalite),
+        new("Registered", c => c.DateCreation),
+        new("Reservations", c => c.NbReservations),
+        new("Active", c => c.EstActif)
+    ];
+
+    private async void Export_Click(object sender, RoutedEventArgs e) =>
+        await ExportHelper.ExportListAsync(this, ExportButton, "clients", "Clients",
+            async () => (await _clients.SearchAsync(Search.Text, SelectedStatus, SelectedNationality,
+                _sortBy, _descending, 1, int.MaxValue)).Items,
+            ExportColumns);
 }

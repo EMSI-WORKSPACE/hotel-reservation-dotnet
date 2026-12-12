@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Hotel.Admin.Helpers;
 using Hotel.Admin.Dialogs;
 using Hotel.Core.Models;
 using Hotel.Core.Services;
@@ -203,4 +204,21 @@ public partial class ChambresView : UserControl
             MessageBox.Show("Delete failed: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
+
+    // ===== Export (all pages, current filters and sort). Headers match the import format. =====
+    private static readonly ExportColumn<Chambre>[] ExportColumns =
+    [
+        new("Number", c => c.Numero),
+        new("Floor", c => c.Etage),
+        new("RoomType", c => c.TypeChambre.Nom),
+        new("Active", c => c.EstActive),
+        new("Capacity", c => c.TypeChambre.Capacite),
+        new("BasePrice", c => c.TypeChambre.PrixBase)
+    ];
+
+    private async void Export_Click(object sender, RoutedEventArgs e) =>
+        await ExportHelper.ExportListAsync(this, ExportButton, "rooms", "Rooms",
+            async () => (await _rooms.SearchAsync(Search.Text, SelectedTypeId, SelectedStatus,
+                _sortBy, _descending, 1, int.MaxValue)).Items,
+            ExportColumns);
 }

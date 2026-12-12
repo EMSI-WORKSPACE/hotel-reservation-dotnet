@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Hotel.Admin.Helpers;
 using Hotel.Admin.Dialogs;
 using Hotel.Core.Models;
 using Hotel.Core.Services;
@@ -153,4 +154,21 @@ public partial class TarifsView : UserControl
             MessageBox.Show("Delete failed: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
+
+    // ===== Export (all pages, current filters and sort) =====
+    private static readonly ExportColumn<Tarif>[] ExportColumns =
+    [
+        new("RoomType", t => t.TypeChambre.Nom),
+        new("Label", t => t.Libelle),
+        new("From", t => t.DateDebut),
+        new("To", t => t.DateFin),
+        new("PricePerNight", t => t.PrixParNuit),
+        new("BasePrice", t => t.TypeChambre.PrixBase)
+    ];
+
+    private async void Export_Click(object sender, RoutedEventArgs e) =>
+        await ExportHelper.ExportListAsync(this, ExportButton, "tariffs", "Tariffs",
+            async () => (await _tarifs.SearchAsync(Search.Text, SelectedTypeId, _sortBy, _descending,
+                1, int.MaxValue)).Items,
+            ExportColumns);
 }
