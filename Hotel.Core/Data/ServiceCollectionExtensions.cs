@@ -16,6 +16,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IImageChambreService, ImageChambreService>();
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<ITarifService, TarifService>();
+        services.AddScoped<IIndisponibiliteService, IndisponibiliteService>();
         
         return services;
     }
