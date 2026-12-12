@@ -11,6 +11,7 @@
             <controls:SearchBar x:Name="Search" DockPanel.Dock="Left" Width="300"
                                 Placeholder="Search by name or description..." SearchChanged="Search_SearchChanged"/>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="ImportButton" Content="Import" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="Import_Click"/>
                 <Button x:Name="ExportButton" Content="Export" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="Export_Click"/>
                 <Button x:Name="AddButton" Content="+ Add" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="Add_Click"/>
                 <Button x:Name="EditButton" Content="Edit" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="Edit_Click"/>

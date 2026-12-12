@@ -17,6 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<ITarifService, TarifService>();
         services.AddScoped<IIndisponibiliteService, IndisponibiliteService>();
+        services.AddScoped<IImportService, ImportService>();
         
         return services;
     }

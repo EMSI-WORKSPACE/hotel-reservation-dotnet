@@ -13,14 +13,16 @@ namespace Hotel.Admin.Views;
 public partial class TypeChambresView : UserControl
 {
     private readonly ITypeChambreService _service;
+    private readonly IImportService _import;
     private string _sortBy = "Nom";
     private bool _descending;
     private bool _loading;
 
-    public TypeChambresView(ITypeChambreService service)
+    public TypeChambresView(ITypeChambreService service, IImportService import)
     {
         InitializeComponent();
         _service = service;
+        _import = import;
         UpdateButtons();
     }
 
@@ -144,4 +146,12 @@ public partial class TypeChambresView : UserControl
         await ExportHelper.ExportListAsync(this, ExportButton, "room-types", "Room types",
             async () => (await _service.SearchAsync(Search.Text, _sortBy, _descending, 1, int.MaxValue)).Items,
             ExportColumns);
+
+    // ===== Import (.xlsx / .csv with the export headers). Rules are in IImportService. =====
+    private async void Import_Click(object sender, RoutedEventArgs e)
+    {
+        if (await ImportHelper.ImportFileAsync(this, ImportButton, "room types",
+                "Name, Description, Capacity, BasePrice", rows => _import.ImportTypesChambreAsync(rows)))
+            await LoadAsync();
+    }
 }

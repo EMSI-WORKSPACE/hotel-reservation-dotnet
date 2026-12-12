@@ -16,16 +16,18 @@ public partial class ChambresView : UserControl
 
     private readonly IChambreService _rooms;
     private readonly ITypeChambreService _types;
+    private readonly IImportService _import;
     private string _sortBy = "Numero";
     private bool _descending;
     private bool _loading;
     private bool _filtersReady;
 
-    public ChambresView(IChambreService rooms, ITypeChambreService types)
+    public ChambresView(IChambreService rooms, ITypeChambreService types, IImportService import)
     {
         InitializeComponent();
         _rooms = rooms;
         _types = types;
+        _import = import;
         UpdateButtons();
     }
 
@@ -221,4 +223,15 @@ public partial class ChambresView : UserControl
             async () => (await _rooms.SearchAsync(Search.Text, SelectedTypeId, SelectedStatus,
                 _sortBy, _descending, 1, int.MaxValue)).Items,
             ExportColumns);
+
+    // ===== Import (.xlsx / .csv with the export headers). Rules are in IImportService. =====
+    private async void Import_Click(object sender, RoutedEventArgs e)
+    {
+        if (await ImportHelper.ImportFileAsync(this, ImportButton, "rooms",
+                "Number, Floor, RoomType, Active", rows => _import.ImportChambresAsync(rows)))
+        {
+            await LoadTypeFilterAsync();
+            await LoadAsync();
+        }
+    }
 }
