@@ -15,7 +15,7 @@ public interface IChambreService : IService<Chambre>
 
     // Validate (Numero required and unique, Etage >= 0, existing type) then insert / update.
     // Throws ArgumentException with a readable message.
-    Task CreateAsync(Chambre chambre);
+    Task<int> CreateAsync(Chambre chambre); // returns the new Id
     Task SaveAsync(Chambre chambre);
 
     // True if any reservation line (even cancelled) uses the room

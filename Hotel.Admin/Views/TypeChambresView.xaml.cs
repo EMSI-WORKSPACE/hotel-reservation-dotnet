@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Hotel.Admin.Helpers;
 using Hotel.Admin.Dialogs;
 using Hotel.Core.Models;
 using Hotel.Core.Services;
@@ -12,14 +13,16 @@ namespace Hotel.Admin.Views;
 public partial class TypeChambresView : UserControl
 {
     private readonly ITypeChambreService _service;
+    private readonly IImportService _import;
     private string _sortBy = "Nom";
     private bool _descending;
     private bool _loading;
 
-    public TypeChambresView(ITypeChambreService service)
+    public TypeChambresView(ITypeChambreService service, IImportService import)
     {
         InitializeComponent();
         _service = service;
+        _import = import;
         UpdateButtons();
     }
 
@@ -128,5 +131,27 @@ public partial class TypeChambresView : UserControl
         {
             MessageBox.Show("Delete failed: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    // ===== Export (all pages, current search and sort). Headers match the import format. =====
+    private static readonly ExportColumn<TypeChambre>[] ExportColumns =
+    [
+        new("Name", t => t.Nom),
+        new("Description", t => t.Description),
+        new("Capacity", t => t.Capacite),
+        new("BasePrice", t => t.PrixBase)
+    ];
+
+    private async void Export_Click(object sender, RoutedEventArgs e) =>
+        await ExportHelper.ExportListAsync(this, ExportButton, "room-types", "Room types",
+            async () => (await _service.SearchAsync(Search.Text, _sortBy, _descending, 1, int.MaxValue)).Items,
+            ExportColumns);
+
+    // ===== Import (.xlsx / .csv with the export headers). Rules are in IImportService. =====
+    private async void Import_Click(object sender, RoutedEventArgs e)
+    {
+        if (await ImportHelper.ImportFileAsync(this, ImportButton, "room types",
+                "Name, Description, Capacity, BasePrice", rows => _import.ImportTypesChambreAsync(rows)))
+            await LoadAsync();
     }
 }

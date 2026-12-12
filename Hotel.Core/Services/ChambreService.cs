@@ -62,19 +62,21 @@ public class ChambreService(IDbContextFactory<HotelDbContext> factory)
         return await db.Chambres.AnyAsync(c => c.Numero == n && c.Id != excludeId);
     }
 
-    public async Task CreateAsync(Chambre chambre)
+    public async Task<int> CreateAsync(Chambre chambre)
     {
         await ValidateAsync(chambre);
         await using var db = await Factory.CreateDbContextAsync();
         // Only the foreign key: never insert/update the TypeChambre navigation
-        db.Chambres.Add(new Chambre
+        var created = new Chambre
         {
             Numero = chambre.Numero.Trim(),
             Etage = chambre.Etage,
             EstActive = chambre.EstActive,
             TypeChambreId = chambre.TypeChambreId
-        });
+        };
+        db.Chambres.Add(created);
         await db.SaveChangesAsync();
+        return created.Id;
     }
 
     public async Task SaveAsync(Chambre chambre)

@@ -21,6 +21,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITypeChambreService, TypeChambreService>();
         services.AddScoped<IImageChambreService, ImageChambreService>();
+        services.AddScoped<IClientService, ClientService>();
+        services.AddScoped<ITarifService, TarifService>();
+        services.AddScoped<IIndisponibiliteService, IndisponibiliteService>();
+        services.AddScoped<IImportService, ImportService>();
         
         services.AddScoped<IEmployeService, EmployeService>();
 
