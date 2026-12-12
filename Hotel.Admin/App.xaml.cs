@@ -30,6 +30,8 @@ public partial class App : Application
 
         // Clients / tariffs / unavailability (Smail)
         sc.AddTransient<ClientsView>();
+        sc.AddTransient<TarifsView>();
+        sc.AddTransient<TarifDialog>();
         Services = sc.BuildServiceProvider();
 
         try

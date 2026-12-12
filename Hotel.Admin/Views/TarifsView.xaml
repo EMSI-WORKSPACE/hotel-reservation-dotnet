@@ -1,0 +1,39 @@
+<UserControl x:Class="Hotel.Admin.Views.TarifsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Hotel.Admin.Controls"
+             Loaded="UserControl_Loaded">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Tariffs" Style="{StaticResource PageTitle}"/>
+        <TextBlock DockPanel.Dock="Top" Margin="0,-10,0,12" Style="{StaticResource MutedText}"
+                   Text="Seasonal price per night of a room type (dates included). Outside any tariff, the base price of the type applies."/>
+
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <controls:SearchBar x:Name="Search" Width="240" Placeholder="Search label or type..."
+                                    SearchChanged="Search_SearchChanged"/>
+                <ComboBox x:Name="TypeFilter" Width="190" Margin="8,0,0,0" DisplayMemberPath="Name"
+                          SelectionChanged="Filter_SelectionChanged"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="AddButton" Content="+ Add" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="Add_Click"/>
+                <Button x:Name="EditButton" Content="Edit" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="Edit_Click"/>
+                <Button x:Name="DeleteButton" Content="Delete" Style="{StaticResource DangerButton}" Click="Delete_Click"/>
+            </StackPanel>
+        </DockPanel>
+
+        <controls:PaginationBar x:Name="Pager" DockPanel.Dock="Bottom" Margin="0,12,0,0" PageChanged="Pager_PageChanged"/>
+
+        <DataGrid x:Name="Grid" Sorting="Grid_Sorting" MouseDoubleClick="Grid_MouseDoubleClick"
+                  SelectionChanged="Grid_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Room type" Binding="{Binding TypeChambre.Nom}" SortMemberPath="Type" Width="1.5*"/>
+                <DataGridTextColumn Header="Label" Binding="{Binding Libelle}" SortMemberPath="Libelle" Width="2*"/>
+                <DataGridTextColumn Header="From" Binding="{Binding DateDebut, StringFormat=dd/MM/yyyy}" SortMemberPath="DateDebut" Width="*"/>
+                <DataGridTextColumn Header="To" Binding="{Binding DateFin, StringFormat=dd/MM/yyyy}" SortMemberPath="DateFin" Width="*"/>
+                <DataGridTextColumn Header="Price / night" Binding="{Binding PrixParNuit, StringFormat=N2}" SortMemberPath="PrixParNuit" Width="*"/>
+                <DataGridTextColumn Header="Base price" Binding="{Binding TypeChambre.PrixBase, StringFormat=N2}" CanUserSort="False" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>
