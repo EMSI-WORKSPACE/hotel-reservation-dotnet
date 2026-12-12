@@ -1,0 +1,41 @@
+<UserControl x:Class="Hotel.Admin.Views.ClientsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Hotel.Admin.Controls"
+             Loaded="UserControl_Loaded">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Clients" Style="{StaticResource PageTitle}"/>
+
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <controls:SearchBar x:Name="Search" Width="280" Placeholder="Search name, email, phone, CIN..."
+                                    SearchChanged="Search_SearchChanged"/>
+                <ComboBox x:Name="StatusFilter" Width="120" Margin="8,0,0,0" SelectionChanged="Filter_SelectionChanged">
+                    <ComboBoxItem Content="All statuses" IsSelected="True"/>
+                    <ComboBoxItem Content="Active"/>
+                    <ComboBoxItem Content="Inactive"/>
+                </ComboBox>
+                <ComboBox x:Name="NationalityFilter" Width="170" Margin="8,0,0,0" SelectionChanged="Filter_SelectionChanged"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="ToggleButton" Content="Deactivate" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="Toggle_Click"/>
+                <Button x:Name="DeleteButton" Content="Delete" Style="{StaticResource DangerButton}" Click="Delete_Click"/>
+            </StackPanel>
+        </DockPanel>
+
+        <controls:PaginationBar x:Name="Pager" DockPanel.Dock="Bottom" Margin="0,12,0,0" PageChanged="Pager_PageChanged"/>
+
+        <DataGrid x:Name="Grid" Sorting="Grid_Sorting" SelectionChanged="Grid_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Name" Binding="{Binding NomComplet}" SortMemberPath="Nom" Width="2*"/>
+                <DataGridTextColumn Header="Email" Binding="{Binding Email}" SortMemberPath="Email" Width="2.5*"/>
+                <DataGridTextColumn Header="Phone" Binding="{Binding Telephone}" CanUserSort="False" Width="1.3*"/>
+                <DataGridTextColumn Header="CIN" Binding="{Binding Cin}" CanUserSort="False" Width="*"/>
+                <DataGridTextColumn Header="Nationality" Binding="{Binding Nationalite}" SortMemberPath="Nationalite" Width="1.3*"/>
+                <DataGridTextColumn Header="Registered" Binding="{Binding DateCreation, StringFormat=dd/MM/yyyy}" SortMemberPath="DateCreation" Width="1.2*"/>
+                <DataGridTextColumn Header="Reservations" Binding="{Binding NbReservations}" SortMemberPath="NbReservations" Width="*"/>
+                <DataGridCheckBoxColumn Header="Active" Binding="{Binding EstActif}" SortMemberPath="EstActif" Width="0.8*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

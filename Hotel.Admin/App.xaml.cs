@@ -27,6 +27,9 @@ public partial class App : Application
         sc.AddTransient<ChambresView>();
         sc.AddTransient<ChambreDialog>();
         sc.AddTransient<ImagesChambreDialog>();
+
+        // Clients / tariffs / unavailability (Smail)
+        sc.AddTransient<ClientsView>();
         Services = sc.BuildServiceProvider();
 
         try
