@@ -15,18 +15,18 @@
     <form class="booking-bar" asp-controller="Reservation" asp-action="Rechercher" method="get">
         <div class="booking-field">
             <label for="DateArrivee">Date d'arrivée</label>
-            <input type="text" id="DateArrivee" name="DateArrivee" class="js-date" placeholder="Choisir une date" autocomplete="off" />
+            <input type="text" id="DateArrivee" name="dateArrivee" class="js-date" placeholder="Choisir une date" autocomplete="off" />
         </div>
         <div class="booking-divider"></div>
         <div class="booking-field">
             <label for="DateDepart">Date de départ</label>
-            <input type="text" id="DateDepart" name="DateDepart" class="js-date" placeholder="Choisir une date" autocomplete="off" />
+            <input type="text" id="DateDepart" name="dateDepart" class="js-date" placeholder="Choisir une date" autocomplete="off" />
         </div>
         <div class="booking-divider"></div>
         <div class="booking-field">
             <label for="NombrePersonnes">Chambres &amp; Personnes</label>
-            <select id="NombrePersonnes" name="NombrePersonnes">
-                <option value="2">1 chambre · 2 adultes</option>
+            <select id="NombrePersonnes" name="adultes">
+                <option value="2" selected>1 chambre · 2 adultes</option>
                 <option value="1">1 chambre · 1 adulte</option>
                 <option value="4">2 chambres · 4 adultes</option>
             </select>
@@ -80,7 +80,7 @@
 
         <div class="hebergement-intro-row">
             <p class="hebergement-desc" id="hebergementDesc">Des matières nobles, une lumière douce et l’âme du Maroc dans chaque détail.<br />Nos chambres vous invitent à savourer un art de vivre aussi raffiné qu’apaisant.</p>
-            <a id="btnReserverSejour" asp-controller="Reservation" asp-action="Rechercher" asp-route-typeChambre="Chambre" class="btn-bordeaux">RÉSERVEZ VOTRE SÉJOUR</a>
+            <a id="btnReserverSejour" asp-controller="Reservation" asp-action="Rechercher" asp-route-categorie="Chambre" class="btn-bordeaux">RÉSERVEZ VOTRE SÉJOUR</a>
         </div>
 
         <div class="hebergement-showcase">
@@ -163,7 +163,7 @@
                         if (title) imgEl.alt = title;
                     }
                     if (btnReserver instanceof HTMLAnchorElement && type) {
-                        btnReserver.href = '@Url.Action("Rechercher", "Reservation")' + '?typeChambre=' + encodeURIComponent(type);
+                        btnReserver.href = '@Url.Action("Rechercher", "Reservation")' + '?categorie=' + encodeURIComponent(type);
                     }
                 });
             });
