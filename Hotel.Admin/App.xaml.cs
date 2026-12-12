@@ -32,6 +32,8 @@ public partial class App : Application
         sc.AddTransient<ClientsView>();
         sc.AddTransient<TarifsView>();
         sc.AddTransient<TarifDialog>();
+        sc.AddTransient<IndisponibilitesView>();
+        sc.AddTransient<IndisponibiliteDialog>();
         Services = sc.BuildServiceProvider();
 
         try
