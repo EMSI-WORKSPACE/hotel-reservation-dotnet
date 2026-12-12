@@ -18,7 +18,6 @@
 
     <ItemGroup>
       <Folder Include="Controls\" />
-      <Folder Include="Dialogs\" />
       <Folder Include="Resources\Images\" />
       <Folder Include="Windows\" />
     </ItemGroup>

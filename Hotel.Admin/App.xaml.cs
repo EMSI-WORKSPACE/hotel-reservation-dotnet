@@ -27,6 +27,11 @@ public partial class App : Application
         sc.AddTransient<ChambresView>();
         sc.AddTransient<ChambreDialog>();
         sc.AddTransient<ImagesChambreDialog>();
+        sc.AddTransient<ReservationsView>();
+        sc.AddTransient<EmployesView>();
+        sc.AddTransient<EmployeDialog>();
+        sc.AddTransient<ReservationCreateDialog>();
+        sc.AddTransient<ClientsView>();
         Services = sc.BuildServiceProvider();
 
         try

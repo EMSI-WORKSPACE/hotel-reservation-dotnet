@@ -1,9 +1,44 @@
+using Hotel.Core.Enums;
 using Hotel.Core.Models;
 
 namespace Hotel.Core.Services;
 
-public interface IReservationService : IService<Reservation>
+public interface IReservationService
 {
-    Task<Reservation?> GetWithDetailsAsync(int id);
-    Task<List<Reservation>> GetByClientAsync(int clientId);
+    Task<List<Reservation>> GetReservationsAsync(
+        string? search = null,
+        StatutReservation? status = null,
+        CancellationToken cancellationToken = default);
+
+    Task<Reservation?> GetWithDetailsAsync(
+        int id,
+        CancellationToken cancellationToken = default);
+
+    Task<List<Reservation>> GetByClientAsync(
+        int clientId,
+        CancellationToken cancellationToken = default);
+
+    Task<List<Client>> GetClientsAsync(
+        CancellationToken cancellationToken = default);
+
+    Task<List<Chambre>> GetAvailableRoomsAsync(
+        DateTime arrival,
+        DateTime departure,
+        CancellationToken cancellationToken = default);
+
+    Task<Reservation> CreateAsync(
+        int clientId,
+        IEnumerable<int> roomIds,
+        DateTime arrival,
+        DateTime departure,
+        int guests,
+        CancellationToken cancellationToken = default);
+
+    Task ConfirmAsync(
+        int reservationId,
+        CancellationToken cancellationToken = default);
+
+    Task CancelAsync(
+        int reservationId,
+        CancellationToken cancellationToken = default);
 }
