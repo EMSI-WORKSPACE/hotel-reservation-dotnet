@@ -34,6 +34,7 @@ public partial class App : Application
         sc.AddTransient<TarifDialog>();
         sc.AddTransient<IndisponibilitesView>();
         sc.AddTransient<IndisponibiliteDialog>();
+        sc.AddTransient<ReservationQrDialog>();
         Services = sc.BuildServiceProvider();
 
         try
