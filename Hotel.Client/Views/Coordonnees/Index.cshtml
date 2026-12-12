@@ -454,6 +454,7 @@
             <input type="hidden" asp-for="SousTitreHebergement" />
             <input type="hidden" asp-for="ImagePrincipale" />
             <input type="hidden" asp-for="PrixParNuit" />
+            <input type="hidden" asp-for="MontantTotal" />
             <input type="hidden" asp-for="DateArrivee" />
             <input type="hidden" asp-for="DateDepart" />
             <input type="hidden" asp-for="NombrePersonnes" />
@@ -661,9 +662,11 @@
             tab.addEventListener("click", function () {
                 document.querySelectorAll(".policy-tab").forEach(function (t) { t.classList.remove("active"); });
                 tab.classList.add("active");
-                var target = tab.getAttribute("data-target");
-                document.getElementById("policy-garantie").style.display = (target === "garantie") ? "block" : "none";
-                document.getElementById("policy-annulation").style.display = (target === "annulation") ? "block" : "none";
+                var cible = tab.getAttribute("data-target");
+                var garantie = document.getElementById("policy-garantie");
+                var annulation = document.getElementById("policy-annulation");
+                if (garantie) garantie.style.display = cible === "garantie" ? "block" : "none";
+                if (annulation) annulation.style.display = cible === "annulation" ? "block" : "none";
             });
         });
 
@@ -706,11 +709,13 @@
         }
 
         function afficherErreur(champ, message) {
+            if (!champ || !champ.parentElement) { return; }
             var span = champ.parentElement.querySelector(".text-danger");
             if (span) { span.textContent = message; }
         }
 
         function verifierCarte() {
+            if (!numCarte) { return true; }
             var n = chiffres(numCarte.value);
             var m = marqueCarte(n);
             var longueur = (m === "amex") ? 15 : 16;
@@ -721,6 +726,7 @@
         }
 
         function verifierCvv() {
+            if (!champCvv || !numCarte) { return true; }
             var m = marqueCarte(chiffres(numCarte.value));
             var longueur = (m === "amex") ? 4 : 3;
             var c = chiffres(champCvv.value);
@@ -730,6 +736,7 @@
         }
 
         function verifierExpiration() {
+            if (!champExp) { return true; }
             var d = chiffres(champExp.value);
             if (d.length !== 4) { afficherErreur(champExp, "Date invalide (MM / AA)."); return false; }
             var mois = parseInt(d.substring(0, 2), 10);
@@ -754,7 +761,32 @@
                 champCvv.maxLength = (m === "amex") ? 4 : 3;
                 document.querySelectorAll(".card-logos span").forEach(function (s) { s.classList.remove("active-brand"); });
                 var cibles = { visa: ".logo-visa", mastercard: ".logo-mc", amex: ".logo-amex" };
-                if (cibles[m]) { document.querySelector(cibles[m]).classList.add("active-brand"); }
+                if (cibles[m]) {
+                    var logo = document.querySelector(cibles[m]);
+                    if (logo) { logo.classList.add("active-brand"); }
+                }
             });
 
-          
+            champExp.addEventListener("input", function () {
+                var d = chiffres(champExp.value).substring(0, 4);
+                champExp.value = d.length > 2 ? d.substring(0, 2) + " / " + d.substring(2) : d;
+            });
+
+            numCarte.addEventListener("blur", verifierCarte);
+            champCvv.addEventListener("blur", verifierCvv);
+            champExp.addEventListener("blur", verifierExpiration);
+
+            var form = numCarte.closest("form");
+            if (form) {
+                form.addEventListener("submit", function (e) {
+                    var okCarte = verifierCarte();
+                    var okExp = verifierExpiration();
+                    var okCvv = verifierCvv();
+                    if (!okCarte || !okExp || !okCvv) {
+                        e.preventDefault();
+                    }
+                });
+            }
+        }
+    </script>
+}

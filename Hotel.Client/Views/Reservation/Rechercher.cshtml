@@ -387,8 +387,6 @@
 
                 <select name="categorie" class="refine-select" aria-label="Type d'hébergement">
                     <option value="Chambre" selected="@(typeActuel == "Chambre")">Chambre</option>
-                    <option value="Suite" selected="@(typeActuel == "Suite")">Suite</option>
-                    <option value="Villa" selected="@(typeActuel == "Villa")">Villa</option>
                 </select>
 
                 <select name="capacite" class="refine-select" aria-label="Capacité">
@@ -397,8 +395,7 @@
                     <option value="2" selected="@(capaciteSelectionnee == 2)">2 personnes</option>
                     <option value="3" selected="@(capaciteSelectionnee == 3)">3 personnes</option>
                     <option value="4" selected="@(capaciteSelectionnee == 4)">4 personnes</option>
-                    <option value="5" selected="@(capaciteSelectionnee == 5)">5 personnes</option>
-                    <option value="6" selected="@(capaciteSelectionnee == 6)">6 personnes</option>
+                    
                 </select>
 
                 <button type="submit" class="refine-btn">Chercher</button>

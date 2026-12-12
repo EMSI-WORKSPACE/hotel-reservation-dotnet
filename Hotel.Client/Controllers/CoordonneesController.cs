@@ -1,4 +1,7 @@
-﻿using Hotel.Core.Enums;
+﻿using System.Data;
+using Hotel.Client.Models;
+using Hotel.Core.Data;
+using Hotel.Core.Enums;
 using Hotel.Core.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,9 +12,9 @@ namespace Hotel.Client.Controllers;
 
 public class CoordonneesController : Controller
 {
-    private readonly DbContext _context; // Remplace par ton DbContext (ex. HotelDbContext)
+    private readonly HotelDbContext _context;
 
-    public CoordonneesController(DbContext context) // Remplace par ton DbContext
+    public CoordonneesController(HotelDbContext context)
     {
         _context = context;
     }
@@ -25,79 +28,169 @@ public class CoordonneesController : Controller
         int adultes = 2,
         int enfants = 0)
     {
+        var chambre = await _context.Chambres
+            .AsNoTracking()
+            .Include(c => c.TypeChambre).ThenInclude(t => t.Tarifs)
+            .Include(c => c.TypeChambre).ThenInclude(t => t.Images)
+            .FirstOrDefaultAsync(c => c.Id == id && c.EstActive);
+
+        if (chambre == null)
+        {
+            return NotFound();
+        }
+
         var arrivee = (dateArrivee ?? DateTime.Today.AddDays(1)).Date;
         var depart = (dateDepart.HasValue && dateDepart.Value.Date > arrivee)
             ? dateDepart.Value.Date
             : arrivee.AddDays(1);
 
-        var model = new Reservation
+        var model = new ReservationCoordonnees
         {
-            TypeHebergement = string.IsNullOrWhiteSpace(type) ? "Chambre" : type.Trim(),
-            HebergementId = id,
+            ChambreId = chambre.Id,
+            NumeroChambre = chambre.Numero,
+            Etage = chambre.Etage,
+            NomTypeChambre = !string.IsNullOrWhiteSpace(chambre.TypeChambre?.Nom)
+                ? chambre.TypeChambre!.Nom
+                : (string.IsNullOrWhiteSpace(type) ? "Chambre" : type.Trim()),
+            SousTitreHebergement = $"Chambre {chambre.Numero} — Étage {chambre.Etage}",
             DateArrivee = arrivee,
             DateDepart = depart,
             Adultes = Math.Clamp(adultes, 0, 5),
             Enfants = Math.Clamp(enfants, 0, 5)
         };
-        model.SynchroniserNombrePersonnes();
+        model.NombrePersonnes = Math.Max(1, model.Adultes + model.Enfants);
 
-        var found = await HydraterHebergementAsync(model, strictLookup: true);
-        if (!found)
-        {
-            return NotFound();
-        }
-
-        RecalculerMontant(model);
+        HydraterChambre(model, chambre);
         return View(model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Index(Reservation model)
+    public async Task<IActionResult> Index(ReservationCoordonnees model)
     {
-        await HydraterHebergementAsync(model, strictLookup: false);
-        model.SynchroniserNombrePersonnes();
-        RecalculerMontant(model);
+        var chambre = await _context.Chambres
+            .Include(c => c.TypeChambre).ThenInclude(t => t.Tarifs)
+            .Include(c => c.TypeChambre).ThenInclude(t => t.Images)
+            .Include(c => c.Indisponibilites)
+            .FirstOrDefaultAsync(c => c.Id == model.ChambreId && c.EstActive);
 
-        // Si tu n'utilises pas les Lignes dans ce flux, évite l'erreur Validate() sur NombrePersonnes
-        if (model.NombrePersonnes <= 0 && (model.Adultes + model.Enfants) > 0)
+        if (chambre == null)
         {
-            model.NombrePersonnes = model.Adultes + model.Enfants;
+            return NotFound();
         }
+
+        model.NombrePersonnes = Math.Max(1, model.Adultes + model.Enfants);
+        HydraterChambre(model, chambre);
 
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        var clientId = HttpContext.Session.GetInt32("ClientId");
-        if (clientId.HasValue && clientId.Value > 0)
+        var debut = model.DateArrivee.Date;
+        var fin = model.DateDepart.Date;
+        if (fin <= debut)
         {
-            model.ClientId = clientId.Value;
+            ModelState.AddModelError(nameof(model.DateDepart), "La date de départ doit être après l'arrivée.");
+            return View(model);
         }
 
-        if (string.IsNullOrWhiteSpace(model.Reference))
+        await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+        bool indisponible = chambre.Indisponibilites
+            .Any(i => i.DateDebut.Date < fin && i.DateFin.Date > debut);
+
+        bool dejaReservee = await _context.LignesReservation
+            .AnyAsync(l => l.ChambreId == chambre.Id
+                && l.Reservation.Statut != StatutReservation.Annulee
+                && l.Reservation.DateArrivee.Date < fin
+                && l.Reservation.DateDepart.Date > debut);
+
+        if (indisponible || dejaReservee)
         {
-            model.Reference = $"PA-{DateTime.Now.Year}-{Random.Shared.Next(1, 10000):D4}";
+            ModelState.AddModelError(string.Empty, "Cette chambre n'est plus disponible sur ces dates.");
+            return View(model);
+        }
+        var clientId = HttpContext.Session.GetInt32("ClientId") ?? 0;
+
+        if (clientId <= 0 && !string.IsNullOrWhiteSpace(model.Email))
+        {
+            var emailNormalise = model.Email.Trim().ToLower();
+            clientId = await _context.Utilisateurs
+                .Where(u => u.Email.ToLower() == emailNormalise)
+                .Select(u => u.Id)
+                .FirstOrDefaultAsync();
         }
 
-        model.DateCreation = DateTime.Now;
-        model.Statut = StatutReservation.Confirmee;
+        if (clientId <= 0)
+        {
+            clientId = await _context.Utilisateurs
+                .OrderBy(u => u.Id)
+                .Select(u => u.Id)
+                .FirstOrDefaultAsync();
+        }
 
-        // Ajoute et sauvegarde via EF Core (adapte le DbSet selon ton DbContext, ex. _context.Set<Reservation>())
-        _context.Set<Reservation>().Add(model);
+        if (clientId <= 0)
+        {
+            ModelState.AddModelError(string.Empty, "Aucun compte utilisateur trouvé pour associer la réservation.");
+            return View(model);
+        }
+
+
+        var reservation = new Reservation
+        {
+            Reference = $"PA-{DateTime.Now.Year}-{Random.Shared.Next(1, 10000):D4}",
+            DateCreation = DateTime.Now,
+            DateArrivee = debut,
+            DateDepart = fin,
+            Adultes = model.Adultes,
+            Enfants = model.Enfants,
+            NombrePersonnes = model.NombrePersonnes,
+            Statut = StatutReservation.Confirmee,
+            TypeHebergement = model.NomTypeChambre,
+            HebergementId = chambre.Id,
+            TitreHebergement = $"{model.NomTypeChambre} — N° {chambre.Numero}",
+            SousTitreHebergement = $"Étage {chambre.Etage} · {model.NombrePersonnes} hôte(s)",
+            ImagePrincipale = model.ImagePrincipale,
+            Prenom = model.Prenom,
+            Nom = model.Nom,
+            Email = model.Email,
+            IndicatifPays = string.IsNullOrWhiteSpace(model.IndicatifPays) ? "+212" : model.IndicatifPays,
+            Telephone = model.Telephone,
+            Pays = model.Nationalite,
+            TitulaireCarte = model.TitulaireCarte,
+            NumeroCarte = model.NumeroCarte,
+            DateExpiration = model.DateExpiration,
+            CodeSecurite = model.CodeSecurite
+        };
+
+        if (clientId > 0)
+        {
+            reservation.ClientId = clientId;
+        }
+
+        int nuits = Math.Max(1, (fin - debut).Days);
+        reservation.Lignes.Add(new LigneReservation
+        {
+            ChambreId = chambre.Id,
+            PrixParNuit = model.PrixParNuit > 0 ? model.PrixParNuit : (model.MontantTotal / nuits)
+        });
+        reservation.CalculerTotal();
+
+        _context.Reservations.Add(reservation);
         await _context.SaveChangesAsync();
+        await tx.CommitAsync();
 
         TempData["ConfirmationMessage"] =
-            $"Réservation confirmée pour {model.TitreHebergement} ({model.NombreNuits} nuit(s) · {model.MontantTotal:N0} MAD).";
+            $"Réservation confirmée pour {reservation.TitreHebergement} ({reservation.NombreNuits} nuit(s) · {reservation.MontantTotal:N0} MAD).";
 
-        return RedirectToAction(nameof(Confirmation), new { id = model.Id });
+        return RedirectToAction(nameof(Confirmation), new { id = reservation.Id });
     }
 
     [HttpGet]
     public async Task<IActionResult> Confirmation(int id)
     {
-        var reservation = await _context.Set<Reservation>()
+        var reservation = await _context.Reservations
             .Include(r => r.Lignes)
                 .ThenInclude(l => l.Chambre)
                     .ThenInclude(c => c.TypeChambre)
@@ -117,8 +210,28 @@ public class CoordonneesController : Controller
         return View(reservation);
     }
 
-    private static void RecalculerMontant(Reservation model)
+    private static void HydraterChambre(ReservationCoordonnees model, Chambre chambre)
     {
+        model.NumeroChambre = chambre.Numero;
+        model.Etage = chambre.Etage;
+
+        if (!string.IsNullOrWhiteSpace(chambre.TypeChambre?.Nom))
+        {
+            model.NomTypeChambre = chambre.TypeChambre.Nom;
+        }
+
+        if (string.IsNullOrWhiteSpace(model.SousTitreHebergement))
+        {
+            model.SousTitreHebergement = $"Chambre {chambre.Numero} — Étage {chambre.Etage}";
+        }
+
+        var imgRaw = chambre.TypeChambre?.Images?
+            .OrderByDescending(i => i.EstPrincipale)
+            .FirstOrDefault()?.Chemin;
+
+        var raw = string.IsNullOrWhiteSpace(model.ImagePrincipale) ? imgRaw : model.ImagePrincipale;
+        model.ImagePrincipale = NormalizeImagePath(raw, "/images/chambre1.jpeg");
+
         var arrivee = model.DateArrivee == default ? DateTime.Today.AddDays(1).Date : model.DateArrivee.Date;
         var depart = (model.DateDepart == default || model.DateDepart.Date <= arrivee)
             ? arrivee.AddDays(1)
@@ -127,68 +240,24 @@ public class CoordonneesController : Controller
         model.DateArrivee = arrivee;
         model.DateDepart = depart;
 
-        var nuits = Math.Max(1, (depart - arrivee).Days);
-        if (model.MontantTotal <= 0 && model.Lignes.Count > 0)
-        {
-            model.MontantTotal = model.Lignes.Sum(l => l.PrixParNuit * nuits);
-        }
-    }
+        int nuits = Math.Max(1, (depart - arrivee).Days);
+        decimal total = 0m;
 
-    private async Task<bool> HydraterHebergementAsync(Reservation model, bool strictLookup)
-    {
-        var chambre = await _context.Set<Chambre>()
-            .Include(c => c.TypeChambre)
-                .ThenInclude(t => t.Images)
-            .Include(c => c.TypeChambre)
-                .ThenInclude(t => t.Tarifs)
-            .FirstOrDefaultAsync(c => c.Id == model.HebergementId);
-
-        if (chambre == null)
+        for (var jour = arrivee; jour < depart; jour = jour.AddDays(1))
         {
-            return !strictLookup;
+            var tarif = chambre.TypeChambre?.Tarifs?
+                .Where(t => t.DateDebut.Date <= jour && t.DateFin.Date > jour)
+                .OrderByDescending(t => t.DateDebut)
+                .FirstOrDefault();
+
+            total += tarif?.PrixParNuit ?? chambre.TypeChambre?.PrixBase ?? 0m;
         }
 
-        var typeNom = !string.IsNullOrWhiteSpace(chambre.TypeChambre?.Nom)
-            ? chambre.TypeChambre!.Nom
-            : (model.TypeHebergement ?? "Chambre");
-
-        model.TypeHebergement = typeNom;
-        model.HebergementId = chambre.Id;
-
-        if (string.IsNullOrWhiteSpace(model.TitreHebergement))
+        if (total > 0)
         {
-            model.TitreHebergement = $"{typeNom} — N° {chambre.Numero}";
+            model.PrixParNuit = Math.Round(total / nuits, 2);
+            model.MontantTotal = total;
         }
-
-        if (string.IsNullOrWhiteSpace(model.SousTitreHebergement))
-        {
-            model.SousTitreHebergement = $"Étage {chambre.Etage} · {chambre.TypeChambre?.Capacite ?? 2} hôte(s)";
-        }
-
-        var imgRaw = chambre.TypeChambre?.Images?
-            .OrderByDescending(i => i.EstPrincipale)
-            .FirstOrDefault()?.Chemin;
-
-        if (string.IsNullOrWhiteSpace(model.ImagePrincipale))
-        {
-            model.ImagePrincipale = NormalizeImagePath(imgRaw, "/images/chambre1.jpeg");
-        }
-        else
-        {
-            model.ImagePrincipale = NormalizeImagePath(model.ImagePrincipale, "/images/chambre1.jpeg");
-        }
-
-        var prixNuit = chambre.TypeChambre?.Tarifs?.FirstOrDefault()?.PrixParNuit
-                       ?? chambre.TypeChambre?.PrixBase
-                       ?? 0m;
-
-        var nuits = Math.Max(1, (model.DateDepart.Date - model.DateArrivee.Date).Days);
-        if (prixNuit > 0)
-        {
-            model.MontantTotal = prixNuit * nuits;
-        }
-
-        return true;
     }
 
     private static string NormalizeImagePath(string? rawPath, string fallback)
