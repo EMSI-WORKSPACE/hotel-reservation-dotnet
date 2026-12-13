@@ -1,6 +1,6 @@
-﻿@{
+@{
     ViewData["Title"] = "Accueil";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Hero"] = true;
 }
 
 <section class="hero-section" style="background-image: url('@Url.Content("~/images/acceuilPalais.png")');">
@@ -12,29 +12,40 @@
         <p class="hero-bottom-text">UNE PARENTHÈSE HORS DU TEMPS, À MARRAKECH</p>
     </div>
 
-    <form class="booking-bar" asp-controller="Reservation" asp-action="Rechercher" method="get">
+    <form class="booking-bar" asp-controller="Rooms" asp-action="Index" method="get" id="quickSearch">
         <div class="booking-field">
             <label for="DateArrivee">Date d'arrivée</label>
-            <input type="text" id="DateArrivee" name="dateArrivee" class="js-date" placeholder="Choisir une date" autocomplete="off" />
+            <input type="text" id="DateArrivee" name="arrivee" class="js-date" placeholder="Choisir une date" autocomplete="off" required />
         </div>
         <div class="booking-divider"></div>
         <div class="booking-field">
             <label for="DateDepart">Date de départ</label>
-            <input type="text" id="DateDepart" name="dateDepart" class="js-date" placeholder="Choisir une date" autocomplete="off" />
+            <input type="text" id="DateDepart" name="depart" class="js-date" placeholder="Choisir une date" autocomplete="off" required />
         </div>
         <div class="booking-divider"></div>
         <div class="booking-field">
-            <label for="NombrePersonnes">Chambres &amp; Personnes</label>
-            <select id="NombrePersonnes" name="adultes">
-                <option value="2" selected>1 chambre · 2 adultes</option>
-                <option value="1">1 chambre · 1 adulte</option>
-                <option value="4">2 chambres · 4 adultes</option>
+            <label for="NombrePersonnes">Personnes</label>
+            <select id="NombrePersonnes" name="personnes">
+                <option value="1">1 personne</option>
+                <option value="2" selected>2 personnes</option>
+                <option value="3">3 personnes</option>
+                <option value="4">4 personnes</option>
+                <option value="5">5 personnes</option>
+                <option value="6">6 personnes</option>
             </select>
         </div>
         <button type="submit" class="btn-rechercher">RECHERCHER <span aria-hidden="true">→</span></button>
     </form>
 </section>
 
+@if (TempData["Success"] is string success)
+{
+    <div class="container app-container pt-4"><div class="alert alert-success alert-dismissible fade show" role="alert">@success<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div></div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="container app-container pt-4"><div class="alert alert-danger alert-dismissible fade show" role="alert">@error<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div></div>
+}
 <section class="presentation-section">
     <div class="container palais-container">
         <div class="section-header-center">
@@ -80,7 +91,7 @@
 
         <div class="hebergement-intro-row">
             <p class="hebergement-desc" id="hebergementDesc">Des matières nobles, une lumière douce et l’âme du Maroc dans chaque détail.<br />Nos chambres vous invitent à savourer un art de vivre aussi raffiné qu’apaisant.</p>
-            <a id="btnReserverSejour" asp-controller="Reservation" asp-action="Rechercher" asp-route-categorie="Chambre" class="btn-bordeaux">RÉSERVEZ VOTRE SÉJOUR</a>
+            <a id="btnReserverSejour" asp-controller="Rooms" asp-action="Index" class="btn-bordeaux">RÉSERVEZ VOTRE SÉJOUR</a>
         </div>
 
         <div class="hebergement-showcase">
@@ -163,7 +174,7 @@
                         if (title) imgEl.alt = title;
                     }
                     if (btnReserver instanceof HTMLAnchorElement && type) {
-                        btnReserver.href = '@Url.Action("Rechercher", "Reservation")' + '?categorie=' + encodeURIComponent(type);
+                        btnReserver.href = '@Url.Action("Index", "Rooms")';
                     }
                 });
             });

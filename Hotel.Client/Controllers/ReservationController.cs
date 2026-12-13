@@ -1,220 +1,159 @@
-﻿using System.Data;
-using Hotel.Core.Data;
-using Hotel.Core.Enums;
-using Hotel.Core.Models;
-using Microsoft.AspNetCore.Http;
+﻿using Hotel.Client.Infrastructure;
+using Hotel.Client.Models;
+using Hotel.Core.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Hotel.Client.Controllers;
 
-public class ReservationController : Controller
+// Everything here needs a logged-in client. The client Id always comes from the authentication cookie:
+// a reservation of another client answers 404.
+[Authorize]
+public class ReservationController(
+    IBookingService booking,
+    IVoucherService vouchers,
+    ILogger<ReservationController> logger) : Controller
 {
-    private readonly HotelDbContext _context;
+    private const int PageSize = 10;
 
-    public ReservationController(HotelDbContext context)
-    {
-        _context = context;
-    }
+    private int ClientId => User.GetClientId() ?? 0;
 
+    // ===== Booking =====
+
+    // GET /Reservation/Create?chambreId=3&arrivee=2026-12-20&depart=2026-12-22&personnes=2 : summary page
     [HttpGet]
-    public async Task<IActionResult> Rechercher(
-        DateTime? dateArrivee,
-        DateTime? dateDepart,
-        string? categorie,
-        int? capacite,
-        int adultes = 2,
-        int enfants = 0,
-        string? optionLit = null)
+    public async Task<IActionResult> Create([FromQuery] BookingRequest request)
     {
-        var requete = _context.Chambres
-            .AsNoTracking()
-            .Include(c => c.TypeChambre).ThenInclude(t => t.Tarifs)
-            .Include(c => c.TypeChambre).ThenInclude(t => t.Images)
-            .Where(c => c.EstActive);
-
-        if (!string.IsNullOrWhiteSpace(categorie))
-            requete = requete.Where(c => c.TypeChambre.Nom.Contains(categorie));
-
-        if (capacite.HasValue && capacite.Value > 0)
-            requete = requete.Where(c => c.TypeChambre != null && c.TypeChambre.Capacite == capacite.Value);
-
-        if (dateArrivee.HasValue && dateDepart.HasValue && dateDepart > dateArrivee)
+        var model = new BookingSummaryViewModel { Request = request };
+        try
         {
-            var debut = dateArrivee.Value.Date;
-            var fin = dateDepart.Value.Date;
-
-            requete = requete.Where(c =>
-                !c.Indisponibilites.Any(i => i.DateDebut < fin && i.DateFin > debut)
-                && !c.LignesReservation.Any(l =>
-                       l.Reservation.Statut != StatutReservation.Annulee
-                    && l.Reservation.DateArrivee < fin
-                    && l.Reservation.DateDepart > debut));
+            model.Quote = await booking.QuoteAsync(request.ChambreId, request.Arrivee, request.Depart,
+                request.Personnes, HttpContext.RequestAborted);
+        }
+        catch (BookingException ex)
+        {
+            model.Error = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Quote failed");
+            model.Error = "Impossible de préparer votre réservation pour le moment. Veuillez réessayer.";
         }
 
-        ViewBag.DateArrivee = dateArrivee?.ToString("yyyy-MM-dd");
-        ViewBag.DateDepart = dateDepart?.ToString("yyyy-MM-dd");
-        ViewBag.Categorie = categorie;
-        ViewBag.Capacite = capacite;
-        ViewBag.Adultes = adultes;
-        ViewBag.Enfants = enfants;
-        ViewBag.OptionLit = optionLit;
+        return View(model);
+    }
 
-        return View(await requete.OrderBy(c => c.Numero).ToListAsync());
+    // POST: only the room, dates and guests are taken from the form; the price is computed again on the server
+    [HttpPost]
+    [ActionName("Create")]
+    public async Task<IActionResult> CreatePost(BookingRequest request)
+    {
+        try
+        {
+            var id = await booking.BookAsync(ClientId, request.ChambreId, request.Arrivee, request.Depart,
+                request.Personnes, HttpContext.RequestAborted);
+            TempData["JustBooked"] = true;
+            return RedirectToAction(nameof(Confirmation), new { id });
+        }
+        catch (BookingException ex)
+        {
+            return View("Create", new BookingSummaryViewModel { Request = request, Error = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Booking failed");
+            return View("Create", new BookingSummaryViewModel
+            {
+                Request = request,
+                Error = "Votre réservation n'a pas pu être enregistrée. Aucun montant n'a été réservé. Veuillez réessayer."
+            });
+        }
     }
 
     [HttpGet]
-    public async Task<IActionResult> Reserver(
-        int chambreId,
-        DateTime? dateArrivee,
-        DateTime? dateDepart,
-        int nbPersonnes = 1,
-        int? adultes = null,
-        int? enfants = null)
+    public async Task<IActionResult> Confirmation(int id)
     {
-        var chambre = await _context.Chambres
-            .AsNoTracking()
-            .Include(c => c.TypeChambre).ThenInclude(t => t.Tarifs)
-            .Include(c => c.TypeChambre).ThenInclude(t => t.Images)
-            .FirstOrDefaultAsync(c => c.Id == chambreId && c.EstActive);
+        var model = await LoadDetailsAsync(id);
+        if (model is null) return NotFound();
+        model.JustBooked = TempData["JustBooked"] is true;
+        return View(model);
+    }
 
-        if (chambre == null)
-            return NotFound();
+    // ===== My reservations =====
 
-        int a = adultes ?? Math.Max(1, nbPersonnes);
-        int e = enfants ?? 0;
+    [HttpGet]
+    public async Task<IActionResult> Index(int page = 1)
+    {
+        try
+        {
+            var result = await booking.GetClientReservationsAsync(ClientId, page, PageSize, HttpContext.RequestAborted);
+            return View(new MyReservationsViewModel { Result = result });
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Could not load the client's reservations");
+            TempData["Error"] = "Impossible de charger vos réservations pour le moment.";
+            return View(new MyReservationsViewModel());
+        }
+    }
 
-        ViewBag.DateArrivee = dateArrivee?.ToString("yyyy-MM-dd");
-        ViewBag.DateDepart = dateDepart?.ToString("yyyy-MM-dd");
-        ViewBag.NbPersonnes = Math.Max(1, a + e);
-        ViewBag.Adultes = a;
-        ViewBag.Enfants = e;
-
-        return View(chambre);
+    [HttpGet]
+    public async Task<IActionResult> Details(int id)
+    {
+        var model = await LoadDetailsAsync(id);
+        return model is null ? NotFound() : View(model);
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Reserver(
-        int chambreId,
-        DateTime dateArrivee,
-        DateTime dateDepart,
-        int nbPersonnes = 1,
-        int? adultes = null,
-        int? enfants = null)
+    public async Task<IActionResult> Cancel(int id)
     {
-        var debut = dateArrivee.Date;
-        var fin = dateDepart.Date;
-
-        var chambre = await _context.Chambres
-            .Include(c => c.TypeChambre).ThenInclude(t => t.Tarifs)
-            .Include(c => c.TypeChambre).ThenInclude(t => t.Images)
-            .Include(c => c.Indisponibilites)
-            .FirstOrDefaultAsync(c => c.Id == chambreId && c.EstActive);
-
-        if (chambre == null)
+        try
+        {
+            await booking.CancelClientReservationAsync(ClientId, id, HttpContext.RequestAborted);
+            TempData["Success"] = "Votre réservation a été annulée. Un e-mail de confirmation vous a été envoyé.";
+        }
+        catch (BookingException ex) when (ex.NotFound)
+        {
             return NotFound();
-
-        int a = adultes ?? Math.Max(1, nbPersonnes);
-        int e = enfants ?? 0;
-        int totalPersonnes = adultes.HasValue || enfants.HasValue ? a + e : nbPersonnes;
-
-        ViewBag.DateArrivee = debut.ToString("yyyy-MM-dd");
-        ViewBag.DateDepart = fin.ToString("yyyy-MM-dd");
-        ViewBag.NbPersonnes = totalPersonnes;
-        ViewBag.Adultes = a;
-        ViewBag.Enfants = e;
-
-        if (debut < DateTime.Today || fin <= debut)
+        }
+        catch (BookingException ex)
         {
-            ModelState.AddModelError(string.Empty, "Les dates choisies ne sont pas valides.");
-            return View(chambre);
+            TempData["Error"] = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Cancellation failed");
+            TempData["Error"] = "L'annulation a échoué. Veuillez réessayer.";
         }
 
-        if (totalPersonnes < 1 || totalPersonnes > chambre.TypeChambre.Capacite)
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    // ===== Voucher PDF (owner only) =====
+
+    [HttpGet]
+    public async Task<IActionResult> Voucher(int id)
+    {
+        var reservation = await booking.GetClientReservationAsync(ClientId, id, HttpContext.RequestAborted);
+        if (reservation is null) return NotFound();
+
+        try
         {
-            ModelState.AddModelError(string.Empty,
-                $"La capacité maximale de cette chambre est de {chambre.TypeChambre.Capacite} personne(s).");
-            return View(chambre);
+            var file = await vouchers.GenerateAsync(id, HttpContext.RequestAborted);
+            return File(file.Content, "application/pdf", file.FileName);
         }
-
-        var clientId = HttpContext.Session.GetInt32("ClientId");
-        if (!clientId.HasValue)
-            return RedirectToAction("Connexion", "Compte");
-
-        var client = await _context.Clients
-            .FirstOrDefaultAsync(cl => cl.Id == clientId.Value);
-
-        if (client == null)
-            return RedirectToAction("Connexion", "Compte");
-
-        await using var tx = await _context.Database
-            .BeginTransactionAsync(IsolationLevel.Serializable);
-
-        bool indisponible = chambre.Indisponibilites
-            .Any(i => i.DateDebut.Date < fin && i.DateFin.Date > debut);
-
-        bool dejaReservee = await _context.LignesReservation
-            .AnyAsync(l => l.ChambreId == chambre.Id
-                && l.Reservation.Statut != StatutReservation.Annulee
-                && l.Reservation.DateArrivee.Date < fin
-                && l.Reservation.DateDepart.Date > debut);
-
-        if (indisponible || dejaReservee)
+        catch (Exception ex)
         {
-            ModelState.AddModelError(string.Empty, "Cette chambre n'est plus disponible sur ces dates.");
-            return View(chambre);
+            logger.LogError(ex, "Voucher generation failed for {ReservationId}", id);
+            TempData["Error"] = "Le voucher n'a pas pu être généré. Veuillez réessayer.";
+            return RedirectToAction(nameof(Details), new { id });
         }
+    }
 
-        int nuits = (fin - debut).Days;
-        decimal total = 0m;
-
-        for (var jour = debut; jour < fin; jour = jour.AddDays(1))
-        {
-            var tarif = chambre.TypeChambre.Tarifs
-                .Where(t => t.DateDebut.Date <= jour && t.DateFin.Date > jour)
-                .OrderByDescending(t => t.DateDebut)
-                .FirstOrDefault();
-
-            total += tarif?.PrixParNuit ?? chambre.TypeChambre.PrixBase;
-        }
-
-        var image = chambre.TypeChambre.Images
-            .OrderByDescending(i => i.EstPrincipale)
-            .FirstOrDefault()?.Chemin ?? "";
-
-        var reservation = new Reservation
-        {
-            Reference = $"RES-{DateTime.UtcNow:yyyyMMddHHmmss}-{chambre.Id}",
-            DateCreation = DateTime.Now,
-            DateArrivee = debut,
-            DateDepart = fin,
-            Adultes = a,
-            Enfants = e,
-            NombrePersonnes = totalPersonnes,
-            Statut = StatutReservation.EnAttente,
-            TypeHebergement = "Chambre",
-            HebergementId = chambre.Id,
-            TitreHebergement = chambre.TypeChambre.Nom,
-            SousTitreHebergement = $"Chambre {chambre.Numero} — Étage {chambre.Etage}",
-            ImagePrincipale = image
-        };
-
-        reservation.RemplirDepuisClient(client);
-
-        reservation.Lignes.Add(new LigneReservation
-        {
-            ChambreId = chambre.Id,
-            PrixParNuit = Math.Round(total / nuits, 2)
-        });
-        reservation.CalculerTotal();
-
-        _context.Reservations.Add(reservation);
-        await _context.SaveChangesAsync();
-        await tx.CommitAsync();
-
-        TempData["SuccessMessage"] =
-            $"Réservation {reservation.Reference} enregistrée ({reservation.MontantTotal} MAD).";
-        return RedirectToAction(nameof(Rechercher));
+    private async Task<ReservationDetailsViewModel?> LoadDetailsAsync(int id)
+    {
+        var reservation = await booking.GetClientReservationAsync(ClientId, id, HttpContext.RequestAborted);
+        if (reservation is null) return null;
+        return new ReservationDetailsViewModel { Reservation = reservation, QrDataUri = QrImage.DataUri(reservation) };
     }
 }

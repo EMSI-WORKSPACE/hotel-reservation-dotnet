@@ -1,0 +1,72 @@
+@model MyReservationsViewModel
+@{
+    ViewData["Title"] = "Mes réservations";
+    var r = Model.Result;
+}
+<div class="container app-container">
+    <h1 class="app-page-title">Mes réservations</h1>
+    <p class="app-page-sub">Retrouvez vos séjours, téléchargez vos vouchers ou annulez une réservation.</p>
+
+    @if (r.TotalCount == 0)
+    {
+        <div class="empty-state app-card">
+            <h3>Aucune réservation pour le moment</h3>
+            <p>Trouvez la chambre idéale pour votre prochain séjour.</p>
+            <a class="btn btn-app" asp-controller="Rooms" asp-action="Index">VOIR LES CHAMBRES</a>
+        </div>
+    }
+    else
+    {
+        <div class="app-card p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Référence</th>
+                            <th>Chambre</th>
+                            <th>Séjour</th>
+                            <th>Statut</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-end">Reste à payer</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in r.Items)
+                        {
+                            <tr>
+                                <td class="text-nowrap fw-semibold">@item.Reference</td>
+                                <td>@item.Rooms</td>
+                                <td class="text-nowrap">
+                                    @Display.Date(item.DateArrivee) → @Display.Date(item.DateDepart)
+                                    <div class="small text-muted">@Display.Nights(item.Nights) · @item.NombrePersonnes pers.</div>
+                                </td>
+                                <td><span class="badge status-badge @Display.StatusClass(item.Statut)">@Display.Status(item.Statut)</span></td>
+                                <td class="text-end text-nowrap">@Display.Mad(item.MontantTotal)</td>
+                                <td class="text-end text-nowrap">@Display.Mad(item.ResteAPayer)</td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-app-outline" asp-action="Details" asp-route-id="@item.Id">DÉTAILS</a>
+                                    <a class="btn btn-sm btn-app-outline" asp-action="Voucher" asp-route-id="@item.Id" title="Télécharger le voucher PDF">PDF</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (r.TotalPages > 1)
+        {
+            <nav class="mt-4" aria-label="Pages">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(r.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-page="@(r.Page - 1)">Précédent</a></li>
+                    @for (var p = 1; p <= r.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == r.Page ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-page="@p">@p</a></li>
+                    }
+                    <li class="page-item @(r.Page >= r.TotalPages ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-page="@(r.Page + 1)">Suivant</a></li>
+                </ul>
+            </nav>
+        }
+    }
+</div>

@@ -1,0 +1,169 @@
+@model RoomsPageViewModel
+@{
+    ViewData["Title"] = "Chambres";
+    var f = Model.Form;
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+<div class="container app-container">
+    <h1 class="app-page-title">Nos chambres</h1>
+    <p class="app-page-sub">Choisissez vos dates pour voir les chambres disponibles et le prix de votre séjour.</p>
+
+    <form asp-action="Index" method="get" class="search-panel app-form" id="searchForm" novalidate>
+        <div class="row g-3 align-items-end">
+            <div class="col-6 col-md-3 col-lg-2">
+                <label for="arrivee">Arrivée</label>
+                <input type="date" id="arrivee" name="arrivee" class="form-control" min="@today"
+                       value="@f.Arrivee?.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+                <label for="depart">Départ</label>
+                <input type="date" id="depart" name="depart" class="form-control" min="@today"
+                       value="@f.Depart?.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-6 col-md-2 col-lg-1">
+                <label for="personnes">Personnes</label>
+                <input type="number" id="personnes" name="personnes" class="form-control" min="1" max="@BookingRules.MaxGuests"
+                       value="@f.Personnes" required />
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label for="typeId">Type de chambre</label>
+                <select id="typeId" name="typeId" class="form-select">
+                    <option value="">Tous les types</option>
+                    @foreach (var t in Model.Types)
+                    {
+                        <option value="@t.Id" selected="@(f.TypeId == t.Id)">@t.Nom</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-3 col-lg-1">
+                <label for="prixMax">Prix max / nuit</label>
+                <input type="number" id="prixMax" name="prixMax" class="form-control" min="0" step="50"
+                       value="@f.PrixMax?.ToString(System.Globalization.CultureInfo.InvariantCulture)" placeholder="MAD" />
+            </div>
+            <div class="col-6 col-md-3 col-lg-1">
+                <label for="capaciteMin">Capacité min.</label>
+                <input type="number" id="capaciteMin" name="capaciteMin" class="form-control" min="1" value="@f.CapaciteMin" />
+            </div>
+            <div class="col-6 col-md-3 col-lg-1">
+                <label for="tri">Trier par</label>
+                <select id="tri" name="tri" class="form-select">
+                    <option value="price" selected="@(f.Tri is null or "price")">Prix ↑</option>
+                    <option value="price_desc" selected="@(f.Tri == "price_desc")">Prix ↓</option>
+                    <option value="capacity" selected="@(f.Tri == "capacity")">Capacité ↑</option>
+                    <option value="capacity_desc" selected="@(f.Tri == "capacity_desc")">Capacité ↓</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+                <button type="submit" class="btn btn-app w-100">RECHERCHER</button>
+            </div>
+        </div>
+        <div id="dateError" class="field-validation-error mt-2" style="display:none"></div>
+    </form>
+
+    @if (Model.Error is not null)
+    {
+        <div class="alert alert-warning" role="alert">@Model.Error</div>
+    }
+    else if (!Model.Searched)
+    {
+        <div class="empty-state">
+            <h3>Quand souhaitez-vous séjourner ?</h3>
+            <p>Indiquez vos dates et le nombre de personnes, puis lancez la recherche.</p>
+        </div>
+    }
+    else if (Model.Result!.TotalCount == 0)
+    {
+        <div class="empty-state">
+            <h3>Aucune chambre disponible</h3>
+            <p>Aucune chambre ne correspond à vos critères pour ces dates.<br />
+                Essayez d'autres dates, moins de filtres ou un prix maximum plus élevé.</p>
+            <a asp-action="Index" asp-route-arrivee="@f.Arrivee?.ToString("yyyy-MM-dd")"
+               asp-route-depart="@f.Depart?.ToString("yyyy-MM-dd")" asp-route-personnes="@f.Personnes"
+               class="btn btn-app-outline">RETIRER LES FILTRES</a>
+        </div>
+    }
+    else
+    {
+        var r = Model.Result!;
+        <p class="text-muted small mb-3">
+            @r.TotalCount chambre(s) disponible(s) du @Display.Date(f.Arrivee!.Value) au @Display.Date(f.Depart!.Value)
+            · @Display.Nights(r.Items[0].Nights) · @f.Personnes personne(s)
+        </p>
+        <div class="row g-4">
+            @foreach (var room in r.Items)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <article class="room-card">
+                        <a asp-action="Type" asp-route-id="@room.TypeId" asp-route-arrivee="@f.Arrivee?.ToString("yyyy-MM-dd")"
+                           asp-route-depart="@f.Depart?.ToString("yyyy-MM-dd")" asp-route-personnes="@f.Personnes">
+                            <img class="room-card-img" src="@Url.Content(Display.ImageUrl(room.ImagePath))" alt="@room.TypeNom" loading="lazy"
+                                 onerror="this.onerror=null;this.src='@Url.Content(Display.DefaultRoomImage)'" />
+                        </a>
+                        <div class="room-card-body">
+                            <h2 class="room-card-type">@room.TypeNom</h2>
+                            <p class="room-card-meta">
+                                Chambre n° @room.Numero · Étage @room.Etage · Jusqu'à @room.Capacite personne(s)
+                            </p>
+                            <div class="mt-auto">
+                                <div class="room-price">@Display.Mad(room.PricePerNight) <small>/ nuit</small></div>
+                                <div class="room-total mb-3">Total @Display.Nights(room.Nights) : <strong>@Display.Mad(room.Total)</strong></div>
+                                <div class="d-flex gap-2">
+                                    <a class="btn btn-app flex-fill" asp-controller="Reservation" asp-action="Create"
+                                       asp-route-chambreId="@room.ChambreId" asp-route-arrivee="@f.Arrivee?.ToString("yyyy-MM-dd")"
+                                       asp-route-depart="@f.Depart?.ToString("yyyy-MM-dd")" asp-route-personnes="@f.Personnes">RÉSERVER</a>
+                                    <a class="btn btn-app-outline" asp-action="Type" asp-route-id="@room.TypeId"
+                                       asp-route-arrivee="@f.Arrivee?.ToString("yyyy-MM-dd")" asp-route-depart="@f.Depart?.ToString("yyyy-MM-dd")"
+                                       asp-route-personnes="@f.Personnes">DÉTAILS</a>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+
+        @if (r.TotalPages > 1)
+        {
+            <nav class="mt-4" aria-label="Pages">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(r.Page <= 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-all-route-data="@Model.RouteValues(r.Page - 1)">Précédent</a>
+                    </li>
+                    @for (var p = 1; p <= r.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == r.Page ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-all-route-data="@Model.RouteValues(p)">@p</a>
+                        </li>
+                    }
+                    <li class="page-item @(r.Page >= r.TotalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-all-route-data="@Model.RouteValues(r.Page + 1)">Suivant</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("searchForm");
+            const arr = document.getElementById("arrivee");
+            const dep = document.getElementById("depart");
+            const err = document.getElementById("dateError");
+            const today = "@today";
+            arr.addEventListener("change", function () {
+                if (arr.value) dep.min = arr.value;
+                if (dep.value && dep.value <= arr.value) dep.value = "";
+            });
+            form.addEventListener("submit", function (e) {
+                let msg = "";
+                if (!arr.value || !dep.value) msg = "Choisissez une date d'arrivée et une date de départ.";
+                else if (arr.value < today) msg = "La date d'arrivée ne peut pas être dans le passé.";
+                else if (dep.value <= arr.value) msg = "La date de départ doit être après la date d'arrivée.";
+                else if (!(parseInt(document.getElementById("personnes").value, 10) >= 1)) msg = "Le nombre de personnes doit être au moins 1.";
+                if (msg) { e.preventDefault(); err.textContent = msg; err.style.display = "block"; }
+            });
+        })();
+    </script>
+}

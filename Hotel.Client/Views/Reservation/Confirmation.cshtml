@@ -1,0 +1,16 @@
+@model ReservationDetailsViewModel
+@{
+    ViewData["Title"] = "Réservation enregistrée";
+}
+<div class="container app-container">
+    <h1 class="app-page-title">Merci, votre réservation est enregistrée</h1>
+    <p class="app-page-sub">
+        Elle est en attente de confirmation par l'hôtel. Un e-mail récapitulatif a été envoyé à
+        <strong>@Model.Reservation.Client.Email</strong>.
+    </p>
+    <partial name="_ReservationSummary" model="Model" />
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <a class="btn btn-app-outline" asp-action="Index">MES RÉSERVATIONS</a>
+        <a class="btn btn-app-outline" asp-controller="Rooms" asp-action="Index">RÉSERVER UNE AUTRE CHAMBRE</a>
+    </div>
+</div>

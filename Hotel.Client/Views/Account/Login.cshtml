@@ -1,0 +1,33 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Connexion";
+}
+<div class="container app-container">
+    <div class="app-card auth-card">
+        <h1 class="app-page-title mt-0 text-center">Connexion</h1>
+        <p class="app-page-sub text-center">Accédez à vos réservations et réservez votre séjour.</p>
+
+        <form asp-action="Login" method="post" class="app-form" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="mb-3">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" autofocus />
+                <span asp-validation-for="Email"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password"></span>
+            </div>
+            <button type="submit" class="btn btn-app w-100">SE CONNECTER</button>
+        </form>
+
+        <p class="text-center mt-4 mb-0 small">
+            Pas encore de compte ?
+            <a asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">Créer un compte</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

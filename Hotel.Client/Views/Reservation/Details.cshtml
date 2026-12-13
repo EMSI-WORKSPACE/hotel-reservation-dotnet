@@ -1,0 +1,21 @@
+@model ReservationDetailsViewModel
+@{
+    ViewData["Title"] = "Réservation " + Model.Reservation.Reference;
+}
+<div class="container app-container">
+    <a asp-action="Index" class="d-inline-block mt-4 small">← Mes réservations</a>
+    <h1 class="app-page-title mt-2">Détails de la réservation</h1>
+    <partial name="_ReservationSummary" model="Model" />
+
+    @if (Model.CanCancel)
+    {
+        <div class="app-card mt-4">
+            <h2 class="h5">Annuler cette réservation</h2>
+            <p class="small text-muted">L'annulation est définitive. Un e-mail de confirmation vous sera envoyé.</p>
+            <form asp-action="Cancel" asp-route-id="@Model.Reservation.Id" method="post"
+                  onsubmit="return confirm('Voulez-vous vraiment annuler la réservation @Model.Reservation.Reference ? Cette action est définitive.');">
+                <button type="submit" class="btn btn-outline-danger">ANNULER LA RÉSERVATION</button>
+            </form>
+        </div>
+    }
+</div>

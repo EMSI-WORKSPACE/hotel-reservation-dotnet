@@ -1,0 +1,70 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Inscription";
+}
+<div class="container app-container">
+    <div class="app-card auth-card wide">
+        <h1 class="app-page-title mt-0 text-center">Créer un compte</h1>
+        <p class="app-page-sub text-center">Tous les champs sont obligatoires.</p>
+
+        <form asp-action="Register" method="post" class="app-form" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Prenom"></label>
+                    <input asp-for="Prenom" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="Prenom"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Nom"></label>
+                    <input asp-for="Nom" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="Nom"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Telephone"></label>
+                    <input asp-for="Telephone" class="form-control" autocomplete="tel" placeholder="+212 6 00 00 00 00" />
+                    <span asp-validation-for="Telephone"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Cin"></label>
+                    <input asp-for="Cin" class="form-control" />
+                    <span asp-validation-for="Cin"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Nationalite"></label>
+                    <input asp-for="Nationalite" class="form-control" placeholder="Marocaine" />
+                    <span asp-validation-for="Nationalite"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Adresse"></label>
+                    <input asp-for="Adresse" class="form-control" autocomplete="street-address" />
+                    <span asp-validation-for="Adresse"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="MotDePasse"></label>
+                    <input asp-for="MotDePasse" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="MotDePasse"></span>
+                    <div class="form-text">Au moins 8 caractères, avec une lettre et un chiffre.</div>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ConfirmationMotDePasse"></label>
+                    <input asp-for="ConfirmationMotDePasse" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmationMotDePasse"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-app w-100 mt-4">CRÉER MON COMPTE</button>
+        </form>
+
+        <p class="text-center mt-4 mb-0 small">
+            Déjà un compte ? <a asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">Se connecter</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

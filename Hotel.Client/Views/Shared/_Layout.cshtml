@@ -1,4 +1,14 @@
-﻿<!DOCTYPE html>
+﻿@using Hotel.Client.Infrastructure
+@{
+    var isHero = ViewData["Hero"] is true;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var loggedIn = User.GetClientId() is not null;
+    string Active(string c, string? a = null) =>
+        string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) &&
+        (a is null || string.Equals(action, a, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+}
+<!DOCTYPE html>
 <html lang="fr" dir="ltr">
 <head>
     <meta charset="utf-8" />
@@ -9,94 +19,85 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <style>
-        .palais-nav-left a {
-            color: #8a6c23 !important;
-            background-color: transparent !important;
-            border-bottom: 2px solid transparent;
-            text-decoration: none !important;
-            font-weight: 600;
-        }
-
-            .palais-nav-left a:hover,
-            .palais-nav-left a:focus,
-            .palais-nav-left a.active {
-                color: #b5943f !important;
-                border-bottom-color: #b5943f;
-            }
-    </style>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
 </head>
-<body>
-    <header class="palais-header">
-        <nav class="palais-header-inner">
-            <div class="palais-nav-left">
-                <a asp-controller="Home" asp-action="Index" asp-route-tab="chambres" asp-fragment="hebergement">CHAMBRES</a>
-
-            </div>
-
-            <a class="palais-logo" asp-controller="Home" asp-action="Index">
+<body class="@(isHero ? "page-hero" : "page-inner")">
+    <header class="palais-header app-header">
+        <nav class="navbar navbar-expand-lg navbar-dark palais-header-inner">
+            <a class="palais-logo navbar-brand m-0" asp-controller="Home" asp-action="Index">
                 <span class="palais-logo-main">PALAIS AYMARA</span>
                 <span class="palais-logo-sub">MARRAKECH · MAROC</span>
             </a>
 
-            <div class="palais-nav-right">
-                <div class="palais-lang-dropdown">
-                    <button type="button" class="palais-lang-btn" id="langBtn">
-                        <span id="langCurrent">FR</span>
-                        <svg width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.2" /></svg>
-                    </button>
-                    <ul class="palais-lang-menu" id="langMenu">
-                        <li data-lang="fr">Français</li>
-                        <li data-lang="en">English</li>
-                        <li data-lang="ar">العربية</li>
-                        <li data-lang="es">Español</li>
-                    </ul>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Ouvrir le menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav app-nav me-auto ms-lg-5">
+                    <li class="nav-item"><a class="nav-link @Active("Home", "Index")" asp-controller="Home" asp-action="Index">ACCUEIL</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Rooms")" asp-controller="Rooms" asp-action="Index">CHAMBRES</a></li>
+                    @if (loggedIn)
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("Reservation")" asp-controller="Reservation" asp-action="Index">MES RÉSERVATIONS</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Account")" asp-controller="Account" asp-action="Index">MON COMPTE</a></li>
+                    }
+                </ul>
+                <div class="d-flex align-items-lg-center flex-column flex-lg-row gap-2 py-2 py-lg-0">
+                    @if (loggedIn)
+                    {
+                        <span class="app-user small">@User.Identity?.Name</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                            <button type="submit" class="palais-btn-connexion bg-transparent">DÉCONNEXION</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="palais-btn-connexion" asp-controller="Account" asp-action="Login">CONNEXION</a>
+                        <a class="palais-btn-connexion app-btn-gold" asp-controller="Account" asp-action="Register">INSCRIPTION</a>
+                    }
                 </div>
-               <a class="palais-btn-connexion" asp-controller="Compte" asp-action="Inscription">CONNEXION</a>
             </div>
         </nav>
     </header>
 
     <main class="palais-main">
+        @if (!isHero && (TempData["Success"] is string || TempData["Error"] is string))
+        {
+            <div class="container app-container pt-4">
+                @if (TempData["Success"] is string success)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        @success
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                }
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @error
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                }
+            </div>
+        }
         @RenderBody()
     </main>
 
+    <footer class="app-footer">
+        <div class="container app-container d-flex flex-column flex-md-row justify-content-between gap-2">
+            <span>© @DateTime.Today.Year Palais Aymara · Marrakech</span>
+            <span>
+                <a asp-controller="Rooms" asp-action="Index">Chambres</a> ·
+                <a asp-controller="Home" asp-action="Privacy">Confidentialité</a>
+            </span>
+        </div>
+    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-
-    <script>
-        (function () {
-            const langBtn = document.getElementById("langBtn");
-            const langMenu = document.getElementById("langMenu");
-            const langCurrent = document.getElementById("langCurrent");
-
-            if (langBtn && langMenu) {
-                langBtn.addEventListener("click", function (e) {
-                    e.stopPropagation();
-                    langMenu.classList.toggle("open");
-                });
-
-                langMenu.querySelectorAll("li[data-lang]").forEach(function (item) {
-                    item.addEventListener("click", function () {
-                        const code = item.getAttribute("data-lang");
-                        if (langCurrent && code) {
-                            langCurrent.textContent = code.toUpperCase();
-                        }
-                        document.documentElement.setAttribute("dir", code === "ar" ? "rtl" : "ltr");
-                        langMenu.classList.remove("open");
-                    });
-                });
-
-                document.addEventListener("click", function () {
-                    langMenu.classList.remove("open");
-                });
-            }
-        })();
-    </script>
-
     @await RenderSectionAsync("Scripts", required: false)
-
 </body>
-</html> 
+</html>

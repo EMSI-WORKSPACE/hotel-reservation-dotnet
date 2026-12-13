@@ -1,0 +1,59 @@
+@model RoomTypePageViewModel
+@{
+    var t = Model.Type;
+    ViewData["Title"] = t.Nom;
+    var images = t.Images.Count > 0 ? t.Images.Select(Display.ImageUrl).ToList() : [Display.DefaultRoomImage];
+    var arrivee = Model.Arrivee?.ToString("yyyy-MM-dd");
+    var depart = Model.Depart?.ToString("yyyy-MM-dd");
+}
+<div class="container app-container">
+    <a asp-action="Index" asp-route-arrivee="@arrivee" asp-route-depart="@depart" asp-route-personnes="@Model.Personnes"
+       asp-route-typeId="@(arrivee is null ? null : t.Id)" class="d-inline-block mt-4 small">← Retour aux chambres</a>
+    <h1 class="app-page-title mt-2">@t.Nom</h1>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <img id="galleryMain" class="gallery-main" src="@Url.Content(images[0])" alt="@t.Nom"
+                 onerror="this.onerror=null;this.src='@Url.Content(Display.DefaultRoomImage)'" />
+            @if (images.Count > 1)
+            {
+                <div class="gallery-thumbs d-flex flex-wrap gap-2 mt-2">
+                    @for (var i = 0; i < images.Count; i++)
+                    {
+                        <img src="@Url.Content(images[i])" alt="@t.Nom - photo @(i + 1)" class="@(i == 0 ? "active" : "")" loading="lazy"
+                             data-full="@Url.Content(images[i])" />
+                    }
+                </div>
+            }
+        </div>
+        <div class="col-lg-5">
+            <div class="app-card">
+                <p class="mb-3" style="white-space: pre-line">@(string.IsNullOrWhiteSpace(t.Description) ? "Une chambre élégante au cœur du palais." : t.Description)</p>
+                <div class="summary-row"><span>Capacité</span><strong>Jusqu'à @t.Capacite personne(s)</strong></div>
+                <div class="summary-row"><span>Prix de base</span><strong>@Display.Mad(t.PrixBase) / nuit</strong></div>
+                @if (t.PricePerNight is { } price)
+                {
+                    <div class="summary-row"><span>Prix pour vos dates</span><strong>@Display.Mad(price) / nuit</strong></div>
+                }
+                <div class="summary-row"><span>Chambres de ce type</span><strong>@t.ActiveRooms</strong></div>
+                <p class="small text-muted mt-3 mb-3">Le prix peut varier selon la saison (tarifs saisonniers).</p>
+                <a class="btn btn-app w-100" asp-action="Index" asp-route-typeId="@t.Id" asp-route-arrivee="@(arrivee ?? DateTime.Today.ToString("yyyy-MM-dd"))"
+                   asp-route-depart="@(depart ?? DateTime.Today.AddDays(1).ToString("yyyy-MM-dd"))" asp-route-personnes="@Model.Personnes">
+                    VOIR LES DISPONIBILITÉS
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll(".gallery-thumbs img").forEach(function (thumb) {
+            thumb.addEventListener("click", function () {
+                document.getElementById("galleryMain").src = thumb.dataset.full;
+                document.querySelectorAll(".gallery-thumbs img").forEach(function (t) { t.classList.remove("active"); });
+                thumb.classList.add("active");
+            });
+        });
+    </script>
+}

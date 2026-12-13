@@ -1,0 +1,42 @@
+@model ReservationDetailsViewModel
+@{
+    var r = Model.Reservation;
+}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="app-card">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h4 m-0">Réservation <span class="text-nowrap">@r.Reference</span></h2>
+                <span class="badge status-badge @Display.StatusClass(r.Statut)">@Display.Status(r.Statut)</span>
+            </div>
+            <div class="summary-row"><span>Client</span><strong>@r.Client.Prenom @r.Client.Nom</strong></div>
+            <div class="summary-row"><span>Arrivée</span><strong>@Display.LongDate(r.DateArrivee)</strong></div>
+            <div class="summary-row"><span>Départ</span><strong>@Display.LongDate(r.DateDepart)</strong></div>
+            <div class="summary-row"><span>Durée</span><strong>@Display.Nights(Model.Nights)</strong></div>
+            <div class="summary-row"><span>Personnes</span><strong>@r.NombrePersonnes</strong></div>
+            @foreach (var l in r.Lignes)
+            {
+                <div class="summary-row">
+                    <span>@l.Chambre.TypeChambre.Nom · Chambre n° @l.Chambre.Numero</span>
+                    <strong>@Display.Mad(l.PrixParNuit) / nuit</strong>
+                </div>
+            }
+            @if (r.MontantRemise > 0)
+            {
+                <div class="summary-row"><span>Remise</span><strong>- @Display.Mad(r.MontantRemise)</strong></div>
+            }
+            <div class="summary-row"><span>Total</span><span class="summary-total">@Display.Mad(r.MontantTotal)</span></div>
+            <div class="summary-row"><span>Déjà payé</span><strong>@Display.Mad(Model.Paid)</strong></div>
+            <div class="summary-row"><span>Reste à payer</span><strong>@Display.Mad(Model.ResteAPayer)</strong></div>
+            <p class="small text-muted mt-3 mb-0">Réservée le @Display.Date(r.DateCreation) à @r.DateCreation.ToString("HH:mm")</p>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="app-card text-center qr-box">
+            <h3 class="h6 text-muted">À présenter à la réception</h3>
+            <img src="@Model.QrDataUri" alt="QR code de la réservation @r.Reference" />
+            <p class="small text-muted mt-2">Référence, client, dates et chambres de votre séjour.</p>
+            <a class="btn btn-app w-100" asp-action="Voucher" asp-route-id="@r.Id">TÉLÉCHARGER LE VOUCHER (PDF)</a>
+        </div>
+    </div>
+</div>

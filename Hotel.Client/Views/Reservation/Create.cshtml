@@ -1,0 +1,67 @@
+@model BookingSummaryViewModel
+@{
+    ViewData["Title"] = "Récapitulatif de la réservation";
+    var q = Model.Quote;
+    var rq = Model.Request;
+}
+<div class="container app-container">
+    <h1 class="app-page-title">Récapitulatif</h1>
+    <p class="app-page-sub">Vérifiez votre séjour avant de confirmer.</p>
+
+    @if (Model.Error is not null)
+    {
+        <div class="alert alert-danger" role="alert">@Model.Error</div>
+    }
+
+    @if (q is null)
+    {
+        <a class="btn btn-app-outline" asp-controller="Rooms" asp-action="Index"
+           asp-route-arrivee="@(rq.Arrivee == default ? null : rq.Arrivee.ToString("yyyy-MM-dd"))"
+           asp-route-depart="@(rq.Depart == default ? null : rq.Depart.ToString("yyyy-MM-dd"))"
+           asp-route-personnes="@rq.Personnes">← CHOISIR UNE AUTRE CHAMBRE</a>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <img class="gallery-main" src="@Url.Content(Display.ImageUrl(q.ImagePath))" alt="@q.TypeNom"
+                     onerror="this.onerror=null;this.src='@Url.Content(Display.DefaultRoomImage)'" />
+            </div>
+            <div class="col-lg-7">
+                <div class="app-card">
+                    <h2 class="room-card-type mb-3">@q.TypeNom · Chambre n° @q.Numero</h2>
+                    <div class="summary-row"><span>Étage</span><strong>@q.Etage</strong></div>
+                    <div class="summary-row"><span>Arrivée</span><strong>@Display.LongDate(q.Arrival)</strong></div>
+                    <div class="summary-row"><span>Départ</span><strong>@Display.LongDate(q.Departure)</strong></div>
+                    <div class="summary-row"><span>Durée</span><strong>@Display.Nights(q.Nights)</strong></div>
+                    <div class="summary-row"><span>Personnes</span><strong>@q.Guests (max. @q.Capacite)</strong></div>
+                    <div class="summary-row"><span>Prix par nuit</span><strong>@Display.Mad(q.PricePerNight)</strong></div>
+                    <div class="summary-row"><span>Total</span><span class="summary-total">@Display.Mad(q.Total)</span></div>
+
+                    <p class="small text-muted mt-3">
+                        Aucun paiement en ligne : votre réservation est enregistrée « en attente » et le règlement se fait à l'hôtel.
+                    </p>
+
+                    <form asp-action="Create" method="post" class="d-flex flex-wrap gap-2">
+                        <input type="hidden" name="ChambreId" value="@q.ChambreId" />
+                        <input type="hidden" name="Arrivee" value="@q.Arrival.ToString("yyyy-MM-dd")" />
+                        <input type="hidden" name="Depart" value="@q.Departure.ToString("yyyy-MM-dd")" />
+                        <input type="hidden" name="Personnes" value="@q.Guests" />
+                        <button type="submit" class="btn btn-app" id="confirmBtn">CONFIRMER LA RÉSERVATION</button>
+                        <a class="btn btn-app-outline" asp-controller="Rooms" asp-action="Index"
+                           asp-route-arrivee="@q.Arrival.ToString("yyyy-MM-dd")" asp-route-depart="@q.Departure.ToString("yyyy-MM-dd")"
+                           asp-route-personnes="@q.Guests">MODIFIER</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Avoid double submission
+        const btn = document.getElementById("confirmBtn");
+        if (btn) btn.form.addEventListener("submit", function () { btn.disabled = true; btn.textContent = "ENREGISTREMENT..."; });
+    </script>
+}

@@ -1,0 +1,13 @@
+@{
+    var code = ViewData["Code"] as int? ?? 404;
+    ViewData["Title"] = code == 404 ? "Page introuvable" : "Erreur";
+}
+<div class="container app-container">
+    <div class="empty-state">
+        <h3>@(code == 404 ? "Page introuvable" : $"Erreur {code}")</h3>
+        <p>@(code == 404
+                ? "La page ou la réservation demandée n'existe pas, ou vous n'y avez pas accès."
+                : "Une erreur est survenue. Veuillez réessayer.")</p>
+        <a class="btn btn-app" asp-controller="Home" asp-action="Index">RETOUR À L'ACCUEIL</a>
+    </div>
+</div>

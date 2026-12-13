@@ -6,15 +6,16 @@ namespace Hotel.Client.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index(string? tab = "chambres")
+    public IActionResult Index() => View();
 
-    {
-        ViewData["ActiveTab"] = string.IsNullOrWhiteSpace(tab) ? "chambres" : tab.ToLowerInvariant();
-        return View();
-    }
+    public IActionResult Privacy() => View();
 
-    public IActionResult Privacy()
+    // 404 / 403 ... pages (UseStatusCodePagesWithReExecute)
+    [Route("/Home/Status/{code:int}")] // any method: a failed POST is re-executed here too
+    public IActionResult Status(int code)
     {
+        Response.StatusCode = code;
+        ViewData["Code"] = code;
         return View();
     }
 

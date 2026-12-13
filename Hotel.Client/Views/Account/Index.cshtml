@@ -1,0 +1,72 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Mon compte";
+}
+<div class="container app-container">
+    <h1 class="app-page-title">Mon compte</h1>
+    <p class="app-page-sub">Client depuis le @Display.Date(Model.DateCreation)</p>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="app-card">
+                <h2 class="h5 mb-3">Mes informations</h2>
+                <form asp-action="Index" method="post" class="app-form" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                    <input type="hidden" asp-for="DateCreation" />
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Prenom"></label>
+                            <input asp-for="Prenom" class="form-control" />
+                            <span asp-validation-for="Prenom"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Nom"></label>
+                            <input asp-for="Nom" class="form-control" />
+                            <span asp-validation-for="Nom"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Telephone"></label>
+                            <input asp-for="Telephone" class="form-control" />
+                            <span asp-validation-for="Telephone"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Cin"></label>
+                            <input asp-for="Cin" class="form-control" />
+                            <span asp-validation-for="Cin"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Nationalite"></label>
+                            <input asp-for="Nationalite" class="form-control" />
+                            <span asp-validation-for="Nationalite"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Adresse"></label>
+                            <input asp-for="Adresse" class="form-control" />
+                            <span asp-validation-for="Adresse"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-app mt-4">ENREGISTRER</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="app-card mb-3">
+                <h2 class="h5">Sécurité</h2>
+                <p class="small text-muted">Modifiez votre mot de passe à tout moment.</p>
+                <a asp-action="Password" class="btn btn-app-outline">CHANGER LE MOT DE PASSE</a>
+            </div>
+            <div class="app-card">
+                <h2 class="h5">Mes séjours</h2>
+                <p class="small text-muted">Consultez, téléchargez ou annulez vos réservations.</p>
+                <a asp-controller="Reservation" asp-action="Index" class="btn btn-app-outline">MES RÉSERVATIONS</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
