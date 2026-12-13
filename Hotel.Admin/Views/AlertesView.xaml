@@ -1,0 +1,61 @@
+<UserControl x:Class="Hotel.Admin.Views.AlertesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Hotel.Admin.Controls"
+             Loaded="UserControl_Loaded">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Alerts" Style="{StaticResource PageTitle}" />
+        <TextBlock x:Name="SummaryText" DockPanel.Dock="Top" Margin="0,-10,0,12" Style="{StaticResource MutedText}"
+                   Text="New reservations, arrivals and departures of the day, late payments." />
+
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <controls:SearchBar x:Name="Search" Width="240" Placeholder="Search message, reference, client..."
+                                    SearchChanged="Search_SearchChanged" />
+                <ComboBox x:Name="TypeFilter" Width="170" Margin="8,0,0,0" DisplayMemberPath="Name"
+                          SelectionChanged="Filter_SelectionChanged" />
+                <CheckBox x:Name="UnreadOnly" Content="Unread only" Margin="12,0,0,0" VerticalAlignment="Center"
+                          IsChecked="True" Checked="Filter_Changed" Unchecked="Filter_Changed" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="RefreshButton" Content="Refresh" Style="{StaticResource SecondaryButton}"
+                        Margin="0,0,8,0" Click="Refresh_Click"
+                        ToolTip="Check reservations and create the missing alerts" />
+                <Button x:Name="ExportButton" Content="Export" Style="{StaticResource SecondaryButton}"
+                        Margin="0,0,8,0" Click="Export_Click" />
+                <Button x:Name="ReadButton" Content="Mark as read" Style="{StaticResource SuccessButton}"
+                        Margin="0,0,8,0" Click="MarkRead_Click" />
+                <Button x:Name="ReadAllButton" Content="Mark all as read" Style="{StaticResource SecondaryButton}"
+                        Margin="0,0,8,0" Click="MarkAllRead_Click" />
+                <Button x:Name="DeleteButton" Content="Delete" Style="{StaticResource DangerButton}"
+                        Click="Delete_Click" />
+            </StackPanel>
+        </DockPanel>
+
+        <controls:PaginationBar x:Name="Pager" DockPanel.Dock="Bottom" Margin="0,12,0,0"
+                                PageChanged="Pager_PageChanged" />
+
+        <DataGrid x:Name="Grid" Sorting="Grid_Sorting" SelectionChanged="Grid_SelectionChanged"
+                  MouseDoubleClick="Grid_MouseDoubleClick">
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding EstLue}" Value="False">
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Date" Binding="{Binding DateCreation, StringFormat=dd/MM/yyyy HH:mm}"
+                                    SortMemberPath="DateCreation" Width="130" />
+                <DataGridTextColumn Header="Type" Binding="{Binding TypeLabel}" SortMemberPath="Type" Width="140" />
+                <DataGridTextColumn Header="Message" Binding="{Binding Message}" CanUserSort="False" Width="4*" />
+                <DataGridTextColumn Header="Reservation" Binding="{Binding Reference}" SortMemberPath="Reservation"
+                                    Width="*" />
+                <DataGridTextColumn Header="Status" Binding="{Binding StatusLabel}" SortMemberPath="EstLue"
+                                    Width="80" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

@@ -53,6 +53,7 @@ public partial class App : Application
         sc.AddTransient<ReservationQrDialog>();
 
         sc.AddTransient<DashboardView>();
+        sc.AddTransient<AlertesView>();
 
 
         Services = sc.BuildServiceProvider();

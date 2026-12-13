@@ -24,6 +24,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITarifService, TarifService>();
         services.AddScoped<IIndisponibiliteService, IndisponibiliteService>();
         services.AddScoped<IImportService, ImportService>();
+        services.AddScoped<IAlerteService, AlerteService>();
 
         services.AddScoped<IEmployeService, EmployeService>();
 
