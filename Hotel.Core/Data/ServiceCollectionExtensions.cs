@@ -13,6 +13,9 @@ public static class ServiceCollectionExtensions
         // Logging
         services.AddLogging();
 
+        // Temporary local OTP storage for password reset
+        services.AddMemoryCache();
+
         // Database
         services.AddDbContextFactory<HotelDbContext>(
             options => options.UseMySQL(connectionString));

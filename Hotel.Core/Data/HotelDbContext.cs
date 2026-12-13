@@ -8,6 +8,9 @@ public class HotelDbContext(DbContextOptions<HotelDbContext> options) : DbContex
     public DbSet<Utilisateur> Utilisateurs => Set<Utilisateur>();
     public DbSet<Hotel.Core.Models.Client> Clients { get; set; }
     public DbSet<Employe> Employes => Set<Employe>();
+    
+    public DbSet<UserSession> UserSessions => Set<UserSession>();
+    
     public DbSet<TypeChambre> TypesChambre => Set<TypeChambre>();
     public DbSet<Chambre> Chambres => Set<Chambre>();
     public DbSet<Tarif> Tarifs => Set<Tarif>();
@@ -31,6 +34,20 @@ public class HotelDbContext(DbContextOptions<HotelDbContext> options) : DbContex
         b.Entity<Chambre>().Property(c => c.Numero).HasMaxLength(20);
         b.Entity<Reservation>().Property(r => r.Reference).HasMaxLength(50);
 
+        
+
+
+        b.Entity<UserSession>(entity =>
+        {
+            entity.ToTable("UserSessions");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.UserType).HasMaxLength(20).IsRequired();
+            entity.Property(s => s.TokenHash).HasMaxLength(64).IsRequired();
+            entity.HasIndex(s => s.TokenHash).IsUnique();
+            entity.HasIndex(s => new { s.UserId, s.UserType });
+            entity.HasIndex(s => s.ExpiresAtUtc);
+        });
+        
         b.Entity<Reservation>()
             .HasOne(r => r.Client).WithMany(c => c.Reservations)
             .HasForeignKey(r => r.ClientId).OnDelete(DeleteBehavior.Restrict);

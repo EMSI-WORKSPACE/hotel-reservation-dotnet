@@ -33,7 +33,8 @@ public partial class App : Application
         sc.AddTransient<EmployeDialog>();
 
         sc.AddTransient<LoginWindow>();
-
+        sc.AddTransient<ResetPasswordWindow>();
+        
         sc.AddTransient<MainWindow>();
         
         sc.AddTransient<PaiementsView>();
