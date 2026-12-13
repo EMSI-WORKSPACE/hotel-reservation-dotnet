@@ -5,23 +5,17 @@ using Hotel.Core.Services;
 namespace Hotel.Admin.Controls;
 
 /// <summary>
-/// Reusable pager for any list screen. Usage:
-///   &lt;controls:PaginationBar x:Name="Pager" PageChanged="Pager_PageChanged"/&gt;
-///   load:   var result = await service.SearchAsync(..., Pager.Page, Pager.PageSize);
-///           Pager.Update(result);
-///   search: Pager.Reset(); then reload.
+///     Reusable pager for any list screen. Usage:
+///     &lt;controls:PaginationBar x:Name="Pager" PageChanged="Pager_PageChanged"/&gt;
+///     load:   var result = await service.SearchAsync(..., Pager.Page, Pager.PageSize);
+///     Pager.Update(result);
+///     search: Pager.Reset(); then reload.
 /// </summary>
 public partial class PaginationBar : UserControl
 {
     private static readonly int[] PageSizes = [10, 20, 50];
+    private readonly bool _ready;
     private int _totalPages = 1;
-    private bool _ready;
-
-    /// <summary>Raised when the user changes page or page size. Reload with Page / PageSize.</summary>
-    public event EventHandler? PageChanged;
-
-    public int Page { get; private set; } = 1;
-    public int PageSize { get; private set; } = PageSizes[0];
 
     public PaginationBar()
     {
@@ -32,10 +26,22 @@ public partial class PaginationBar : UserControl
         _ready = true;
     }
 
-    /// <summary>Go back to page 1 (call before reloading after a search or filter change).</summary>
-    public void Reset() => Page = 1;
+    public int Page { get; private set; } = 1;
+    public int PageSize { get; private set; } = PageSizes[0];
 
-    public void Update<T>(PagedResult<T> result) => Update(result.Page, result.TotalPages, result.TotalCount);
+    /// <summary>Raised when the user changes page or page size. Reload with Page / PageSize.</summary>
+    public event EventHandler? PageChanged;
+
+    /// <summary>Go back to page 1 (call before reloading after a search or filter change).</summary>
+    public void Reset()
+    {
+        Page = 1;
+    }
+
+    public void Update<T>(PagedResult<T> result)
+    {
+        Update(result.Page, result.TotalPages, result.TotalCount);
+    }
 
     public void Update(int page, int totalPages, int totalCount)
     {
@@ -55,10 +61,25 @@ public partial class PaginationBar : UserControl
         PageChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private void First_Click(object sender, RoutedEventArgs e) => GoTo(1);
-    private void Prev_Click(object sender, RoutedEventArgs e) => GoTo(Page - 1);
-    private void Next_Click(object sender, RoutedEventArgs e) => GoTo(Page + 1);
-    private void Last_Click(object sender, RoutedEventArgs e) => GoTo(_totalPages);
+    private void First_Click(object sender, RoutedEventArgs e)
+    {
+        GoTo(1);
+    }
+
+    private void Prev_Click(object sender, RoutedEventArgs e)
+    {
+        GoTo(Page - 1);
+    }
+
+    private void Next_Click(object sender, RoutedEventArgs e)
+    {
+        GoTo(Page + 1);
+    }
+
+    private void Last_Click(object sender, RoutedEventArgs e)
+    {
+        GoTo(_totalPages);
+    }
 
     private void PageSizeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

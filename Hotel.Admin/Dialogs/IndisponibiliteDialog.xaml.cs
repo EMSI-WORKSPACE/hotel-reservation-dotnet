@@ -6,12 +6,11 @@ namespace Hotel.Admin.Dialogs;
 
 public partial class IndisponibiliteDialog : Window
 {
-    private sealed record RoomOption(int Id, string Name);
+    private readonly IChambreService _rooms;
 
     private readonly IIndisponibiliteService _service;
-    private readonly IChambreService _rooms;
-    private Indisponibilite? _item;  // null = new
-    private int? _defaultRoomId;     // preselected room for a new period
+    private int? _defaultRoomId; // preselected room for a new period
+    private Indisponibilite? _item; // null = new
 
     public IndisponibiliteDialog(IIndisponibiliteService service, IChambreService rooms)
     {
@@ -45,6 +44,7 @@ public partial class IndisponibiliteDialog : Window
                 ErrorText.Text = "No room exists yet. Create a room first.";
                 return;
             }
+
             RoomBox.SelectedValue = _item?.ChambreId ?? _defaultRoomId;
             SaveButton.IsEnabled = true;
         }
@@ -88,4 +88,6 @@ public partial class IndisponibiliteDialog : Window
             SaveButton.IsEnabled = true;
         }
     }
+
+    private sealed record RoomOption(int Id, string Name);
 }

@@ -5,36 +5,36 @@
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
         Loaded="Window_Loaded">
     <StackPanel Margin="24">
-        <TextBlock x:Name="TitleText" Text="New unavailability" Style="{StaticResource PageTitle}"/>
+        <TextBlock x:Name="TitleText" Text="New unavailability" Style="{StaticResource PageTitle}" />
 
-        <TextBlock Text="Room *"/>
-        <ComboBox x:Name="RoomBox" Margin="0,4,0,12" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+        <TextBlock Text="Room *" />
+        <ComboBox x:Name="RoomBox" Margin="0,4,0,12" DisplayMemberPath="Name" SelectedValuePath="Id" />
 
         <Grid Margin="0,0,0,12">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition/>
-                <ColumnDefinition Width="16"/>
-                <ColumnDefinition/>
+                <ColumnDefinition />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Blocked from *"/>
-                <DatePicker x:Name="StartPicker" Margin="0,4,0,0" SelectedDateFormat="Short"/>
+                <TextBlock Text="Blocked from *" />
+                <DatePicker x:Name="StartPicker" Margin="0,4,0,0" SelectedDateFormat="Short" />
             </StackPanel>
             <StackPanel Grid.Column="2">
-                <TextBlock Text="Available again on *"/>
-                <DatePicker x:Name="EndPicker" Margin="0,4,0,0" SelectedDateFormat="Short"/>
+                <TextBlock Text="Available again on *" />
+                <DatePicker x:Name="EndPicker" Margin="0,4,0,0" SelectedDateFormat="Short" />
             </StackPanel>
         </Grid>
 
-        <TextBlock Text="Reason * (e.g. Painting works)"/>
-        <TextBox x:Name="ReasonBox" Margin="0,4,0,12"/>
+        <TextBlock Text="Reason * (e.g. Painting works)" />
+        <TextBox x:Name="ReasonBox" Margin="0,4,0,12" />
 
-        <TextBlock x:Name="ErrorText" Style="{StaticResource ErrorText}" Margin="0,0,0,12"/>
+        <TextBlock x:Name="ErrorText" Style="{StaticResource ErrorText}" Margin="0,0,0,12" />
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" IsCancel="True"/>
+            <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" IsCancel="True" />
             <Button x:Name="SaveButton" Content="Save" Style="{StaticResource PrimaryButton}" IsDefault="True"
-                    IsEnabled="False" Click="Save_Click"/>
+                    IsEnabled="False" Click="Save_Click" />
         </StackPanel>
     </StackPanel>
 </Window>

@@ -2,8 +2,8 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Hotel.Admin.Helpers;
 using Hotel.Admin.Dialogs;
+using Hotel.Admin.Helpers;
 using Hotel.Core.Models;
 using Hotel.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,14 +12,22 @@ namespace Hotel.Admin.Views;
 
 public partial class IndisponibilitesView : UserControl
 {
-    private sealed record RoomOption(int? Id, string Name);
+    // ===== Export (all pages, current filters and sort) =====
+    private static readonly ExportColumn<Indisponibilite>[] ExportColumns =
+    [
+        new("Room", i => i.Chambre.Numero),
+        new("From", i => i.DateDebut),
+        new("AvailableAgain", i => i.DateFin),
+        new("Reason", i => i.Motif)
+    ];
+
+    private readonly IChambreService _rooms;
 
     private readonly IIndisponibiliteService _service;
-    private readonly IChambreService _rooms;
-    private string _sortBy = "DateDebut";
     private bool _descending;
-    private bool _loading;
     private bool _filtersReady;
+    private bool _loading;
+    private string _sortBy = "DateDebut";
 
     public IndisponibilitesView(IIndisponibiliteService service, IChambreService rooms)
     {
@@ -108,7 +116,10 @@ public partial class IndisponibilitesView : UserControl
         await LoadAsync();
     }
 
-    private async void Pager_PageChanged(object? sender, EventArgs e) => await LoadAsync();
+    private async void Pager_PageChanged(object? sender, EventArgs e)
+    {
+        await LoadAsync();
+    }
 
     private async void Grid_Sorting(object sender, DataGridSortingEventArgs e)
     {
@@ -121,14 +132,20 @@ public partial class IndisponibilitesView : UserControl
         await LoadAsync();
     }
 
-    private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateButtons();
+    private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        UpdateButtons();
+    }
 
     private async void Grid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (Selected is not null) await OpenDialogAsync(Selected);
     }
 
-    private async void Add_Click(object sender, RoutedEventArgs e) => await OpenDialogAsync(null);
+    private async void Add_Click(object sender, RoutedEventArgs e)
+    {
+        await OpenDialogAsync(null);
+    }
 
     private async void Edit_Click(object sender, RoutedEventArgs e)
     {
@@ -162,18 +179,13 @@ public partial class IndisponibilitesView : UserControl
         }
     }
 
-    // ===== Export (all pages, current filters and sort) =====
-    private static readonly ExportColumn<Indisponibilite>[] ExportColumns =
-    [
-        new("Room", i => i.Chambre.Numero),
-        new("From", i => i.DateDebut),
-        new("AvailableAgain", i => i.DateFin),
-        new("Reason", i => i.Motif)
-    ];
-
-    private async void Export_Click(object sender, RoutedEventArgs e) =>
+    private async void Export_Click(object sender, RoutedEventArgs e)
+    {
         await ExportHelper.ExportListAsync(this, ExportButton, "unavailability", "Unavailability",
             async () => (await _service.SearchAsync(Search.Text, SelectedRoomId, UpcomingBox.IsChecked == true,
                 _sortBy, _descending, 1, int.MaxValue)).Items,
             ExportColumns);
+    }
+
+    private sealed record RoomOption(int? Id, string Name);
 }

@@ -19,7 +19,8 @@ public static class PasswordHasher
         if (parts.Length != 3) return false;
         var salt = Convert.FromBase64String(parts[1]);
         var expected = Convert.FromBase64String(parts[2]);
-        var actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, int.Parse(parts[0]), HashAlgorithmName.SHA256, expected.Length);
+        var actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, int.Parse(parts[0]), HashAlgorithmName.SHA256,
+            expected.Length);
         return CryptographicOperations.FixedTimeEquals(actual, expected);
     }
 }

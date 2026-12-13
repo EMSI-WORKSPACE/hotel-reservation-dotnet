@@ -8,18 +8,18 @@ using Microsoft.Win32;
 namespace Hotel.Admin.Dialogs;
 
 /// <summary>
-/// Shows the QR code of a reservation, with save as PNG and copy to clipboard. Usage (reservations list):
-///   var dialog = App.Services.GetRequiredService&lt;ReservationQrDialog&gt;();
-///   dialog.Owner = Window.GetWindow(this);
-///   dialog.Init(reservation.Id);
-///   dialog.ShowDialog();
+///     Shows the QR code of a reservation, with save as PNG and copy to clipboard. Usage (reservations list):
+///     var dialog = App.Services.GetRequiredService&lt;ReservationQrDialog&gt;();
+///     dialog.Owner = Window.GetWindow(this);
+///     dialog.Init(reservation.Id);
+///     dialog.ShowDialog();
 /// </summary>
 public partial class ReservationQrDialog : Window
 {
     private readonly IReservationService _reservations;
-    private int _reservationId;
-    private string _reference = "";
     private byte[]? _png;
+    private string _reference = "";
+    private int _reservationId;
 
     public ReservationQrDialog(IReservationService reservations)
     {
@@ -28,7 +28,10 @@ public partial class ReservationQrDialog : Window
     }
 
     // Call before ShowDialog.
-    public void Init(int reservationId) => _reservationId = reservationId;
+    public void Init(int reservationId)
+    {
+        _reservationId = reservationId;
+    }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
@@ -78,7 +81,8 @@ public partial class ReservationQrDialog : Window
         try
         {
             await File.WriteAllBytesAsync(dialog.FileName, _png);
-            MessageBox.Show(this, "QR code saved to:\n" + dialog.FileName, "Saved", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, "QR code saved to:\n" + dialog.FileName, "Saved", MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
@@ -100,5 +104,8 @@ public partial class ReservationQrDialog : Window
         }
     }
 
-    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+    private void Close_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
 }

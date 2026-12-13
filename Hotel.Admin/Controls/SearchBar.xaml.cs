@@ -6,20 +6,25 @@ using System.Windows.Threading;
 namespace Hotel.Admin.Controls;
 
 /// <summary>
-/// Reusable search box. Raises SearchChanged 300 ms after the user stops typing
-/// (or immediately on Enter / clear). Usage:
-///   &lt;controls:SearchBar x:Name="Search" Placeholder="Search by name..." SearchChanged="Search_SearchChanged"/&gt;
-///   then read Search.Text in the handler.
+///     Reusable search box. Raises SearchChanged 300 ms after the user stops typing
+///     (or immediately on Enter / clear). Usage:
+///     &lt;controls:SearchBar x:Name="Search" Placeholder="Search by name..." SearchChanged="Search_SearchChanged"/&gt;
+///     then read Search.Text in the handler.
 /// </summary>
 public partial class SearchBar : UserControl
 {
-    private readonly DispatcherTimer _debounce = new() { Interval = TimeSpan.FromMilliseconds(300) };
-
-    public event EventHandler? SearchChanged;
-
     public static readonly DependencyProperty PlaceholderProperty = DependencyProperty.Register(
         nameof(Placeholder), typeof(string), typeof(SearchBar),
         new PropertyMetadata("Search...", (d, e) => ((SearchBar)d).PlaceholderText.Text = e.NewValue as string ?? ""));
+
+    private readonly DispatcherTimer _debounce = new() { Interval = TimeSpan.FromMilliseconds(300) };
+
+    public SearchBar()
+    {
+        InitializeComponent();
+        PlaceholderText.Text = Placeholder;
+        _debounce.Tick += (_, _) => Raise();
+    }
 
     public string Placeholder
     {
@@ -34,12 +39,7 @@ public partial class SearchBar : UserControl
         set => SearchBox.Text = value;
     }
 
-    public SearchBar()
-    {
-        InitializeComponent();
-        PlaceholderText.Text = Placeholder;
-        _debounce.Tick += (_, _) => Raise();
-    }
+    public event EventHandler? SearchChanged;
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {

@@ -1,5 +1,4 @@
-﻿
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using Hotel.Admin.Views;
 using Hotel.Core.Enums;
@@ -10,9 +9,9 @@ namespace Hotel.Admin.Windows;
 public partial class MainWindow : Window
 {
     private readonly IServiceScopeFactory _scopeFactory;
+    private string? _currentPage;
 
     private IServiceScope? _currentPageScope;
-    private string? _currentPage;
 
     private bool _initialized;
     private bool _isLoggingOut;
@@ -121,12 +120,19 @@ public partial class MainWindow : Window
                     content = newScope.ServiceProvider
                         .GetRequiredService<TypeChambresView>();
                     break;
-                
+
                 case "Clients":
                     newScope = _scopeFactory.CreateScope();
 
                     content = newScope.ServiceProvider
                         .GetRequiredService<ClientsView>();
+                    break;
+
+                case "Tarifs":
+                    newScope = _scopeFactory.CreateScope();
+
+                    content = newScope.ServiceProvider
+                        .GetRequiredService<TarifsView>();
                     break;
 
                 case "Dashboard":
@@ -191,14 +197,9 @@ public partial class MainWindow : Window
 
     private UIElement CreateDashboard()
     {
-        return new TextBlock
-        {
-            Text = "Dashboard",
-            FontSize = 24,
-            FontWeight = FontWeights.SemiBold,
-            Margin = new Thickness(20)
-        };
+        return App.Services.GetRequiredService<DashboardView>();
     }
+
 
     private void Logout_Click(object sender, RoutedEventArgs e)
     {

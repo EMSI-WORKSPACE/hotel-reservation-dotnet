@@ -1,4 +1,3 @@
-using System;
 using System.Windows;
 using Hotel.Core.Enums;
 using Hotel.Core.Models;
@@ -47,7 +46,7 @@ public partial class EmployeDialog : Window
             TitleText.Text = "Edit employee";
             MatriculeLabel.Text = "Employee ID";
             MatriculeBox.Text = existing.Matricule;
-            MatriculeBox.IsReadOnly = true;          // the employee ID never changes
+            MatriculeBox.IsReadOnly = true; // the employee ID never changes
             NomBox.Text = existing.Nom;
             PrenomBox.Text = existing.Prenom;
             EmailBox.Text = existing.Email;
@@ -55,7 +54,7 @@ public partial class EmployeDialog : Window
             RoleBox.SelectedIndex = existing.Role == RoleEmploye.Administrateur ? 0 : 1;
             HireDatePicker.SelectedDate = existing.DateEmbauche == default ? DateTime.Today : existing.DateEmbauche;
             ActiveCheck.IsChecked = existing.EstActif;
-            PasswordPanel.Visibility = Visibility.Collapsed;   // use "Reset password" instead
+            PasswordPanel.Visibility = Visibility.Collapsed; // use "Reset password" instead
         }
     }
 
@@ -91,7 +90,7 @@ public partial class EmployeDialog : Window
                 await _service.UpdateAsync(emp);
             }
 
-            DialogResult = true;   // closes the dialog; the list reloads itself
+            DialogResult = true; // closes the dialog; the list reloads itself
         }
         catch (EmployeException ex)
         {

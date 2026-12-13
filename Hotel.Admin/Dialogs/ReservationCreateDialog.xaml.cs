@@ -1,4 +1,3 @@
-
 using System.Windows;
 using System.Windows.Controls;
 using Hotel.Core.Models;
@@ -15,20 +14,20 @@ public partial class ReservationCreateDialog : Window
     private bool _clientsLoaded;
     private bool _loadingRooms;
 
-    public Reservation? CreatedReservation { get; private set; }
-
     public ReservationCreateDialog(IReservationService reservationService)
     {
         InitializeComponent();
 
         _reservationService = reservationService
-            ?? throw new ArgumentNullException(nameof(reservationService));
+                              ?? throw new ArgumentNullException(nameof(reservationService));
 
         ArrivalPicker.SelectedDate = DateTime.Today;
         DeparturePicker.SelectedDate = DateTime.Today.AddDays(1);
 
         Loaded += ReservationCreateDialog_Loaded;
     }
+
+    public Reservation? CreatedReservation { get; private set; }
 
     private async void ReservationCreateDialog_Loaded(
         object sender,
@@ -66,10 +65,8 @@ public partial class ReservationCreateDialog : Window
         FilterClients();
 
         if (_allClients.Count == 0)
-        {
             ErrorText.Text =
                 "Aucun client actif n'est disponible. Ajoutez ou activez un client d'abord.";
-        }
     }
 
     private void ClientSearchBox_TextChanged(
@@ -82,7 +79,7 @@ public partial class ReservationCreateDialog : Window
 
     private void FilterClients()
     {
-        string search = ClientSearchBox.Text.Trim();
+        var search = ClientSearchBox.Text.Trim();
 
         int? previousSelectedId =
             ClientCombo.SelectedValue is int id ? id : null;
@@ -90,7 +87,6 @@ public partial class ReservationCreateDialog : Window
         IEnumerable<Client> results = _allClients;
 
         if (!string.IsNullOrWhiteSpace(search))
-        {
             results = results.Where(c =>
                 Contains(c.Nom, search) ||
                 Contains(c.Prenom, search) ||
@@ -99,7 +95,6 @@ public partial class ReservationCreateDialog : Window
                 Contains(c.Telephone, search) ||
                 Contains(c.Adresse, search) ||
                 Contains(c.Nationalite, search));
-        }
 
         var filtered = results
             .OrderBy(c => c.Nom)
@@ -110,13 +105,9 @@ public partial class ReservationCreateDialog : Window
 
         if (previousSelectedId.HasValue &&
             filtered.Any(c => c.Id == previousSelectedId.Value))
-        {
             ClientCombo.SelectedValue = previousSelectedId.Value;
-        }
         else
-        {
             ClientCombo.SelectedItem = null;
-        }
 
         UpdateSelectedClient();
     }
@@ -208,10 +199,8 @@ public partial class ReservationCreateDialog : Window
             RoomsList.ItemsSource = rooms;
 
             foreach (var room in rooms)
-            {
                 if (selectedRoomIds.Contains(room.Id))
                     RoomsList.SelectedItems.Add(room);
-            }
 
             RoomsInfoText.Text = rooms.Count == 0
                 ? "Aucune chambre disponible pour ces dates."
@@ -249,30 +238,22 @@ public partial class ReservationCreateDialog : Window
         try
         {
             if (ClientCombo.SelectedValue is not int clientId)
-            {
                 throw new InvalidOperationException(
                     "Veuillez sélectionner un client.");
-            }
 
             if (ArrivalPicker.SelectedDate is not DateTime arrival ||
                 DeparturePicker.SelectedDate is not DateTime departure)
-            {
                 throw new InvalidOperationException(
                     "Veuillez renseigner les dates du séjour.");
-            }
 
             if (departure.Date <= arrival.Date)
-            {
                 throw new InvalidOperationException(
                     "La date de départ doit être après la date d'arrivée.");
-            }
 
-            if (!int.TryParse(GuestsBox.Text, out int guests) ||
+            if (!int.TryParse(GuestsBox.Text, out var guests) ||
                 guests < 1)
-            {
                 throw new InvalidOperationException(
                     "Le nombre de personnes doit être supérieur à zéro.");
-            }
 
             var roomIds = RoomsList.SelectedItems
                 .Cast<Chambre>()
@@ -281,10 +262,8 @@ public partial class ReservationCreateDialog : Window
                 .ToList();
 
             if (roomIds.Count == 0)
-            {
                 throw new InvalidOperationException(
                     "Veuillez sélectionner au moins une chambre.");
-            }
 
             CreateButton.IsEnabled = false;
 

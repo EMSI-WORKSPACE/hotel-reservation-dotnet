@@ -9,17 +9,19 @@ using Microsoft.Win32;
 namespace Hotel.Admin.Helpers;
 
 /// <summary>
-/// Reads .xlsx / .csv files (first row = headers) into ImportRow, and runs the "Import" button flow.
-/// The import rules themselves are in Hotel.Core (IImportService).
+///     Reads .xlsx / .csv files (first row = headers) into ImportRow, and runs the "Import" button flow.
+///     The import rules themselves are in Hotel.Core (IImportService).
 /// </summary>
 public static class ImportHelper
 {
-    public const string FileFilter = "Excel or CSV (*.xlsx;*.csv)|*.xlsx;*.csv|Excel workbook (*.xlsx)|*.xlsx|CSV file (*.csv)|*.csv";
+    public const string FileFilter =
+        "Excel or CSV (*.xlsx;*.csv)|*.xlsx;*.csv|Excel workbook (*.xlsx)|*.xlsx|CSV file (*.csv)|*.csv";
+
     private const int MaxErrorsShown = 15;
 
     /// <summary>
-    /// Full "Import" button flow: choose a file, read it, confirm, import, show the summary.
-    /// Returns true if something was created or updated (the caller reloads its list).
+    ///     Full "Import" button flow: choose a file, read it, confirm, import, show the summary.
+    ///     Returns true if something was created or updated (the caller reloads its list).
     /// </summary>
     public static async Task<bool> ImportFileAsync(FrameworkElement view, UIElement button, string what,
         string expectedHeaders, Func<IReadOnlyList<ImportRow>, Task<ImportResult>> import)
@@ -44,13 +46,16 @@ public static class ImportHelper
                 return false;
 
             var result = await import(rows);
-            var summary = new StringBuilder($"Created: {result.Created}\nUpdated: {result.Updated}\nErrors: {result.Errors.Count}");
+            var summary =
+                new StringBuilder(
+                    $"Created: {result.Created}\nUpdated: {result.Updated}\nErrors: {result.Errors.Count}");
             if (result.Errors.Count > 0)
             {
                 summary.Append("\n\n").AppendJoin("\n", result.Errors.Take(MaxErrorsShown));
                 if (result.Errors.Count > MaxErrorsShown)
                     summary.Append($"\n... and {result.Errors.Count - MaxErrorsShown} more.");
             }
+
             MessageBox.Show(summary.ToString(), "Import finished", MessageBoxButton.OK,
                 result.Errors.Count == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
             return result.Created + result.Updated > 0;
@@ -63,7 +68,8 @@ public static class ImportHelper
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Import failed: " + ex.Message, "Import failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show("Import failed: " + ex.Message, "Import failed", MessageBoxButton.OK,
+                MessageBoxImage.Error);
             return false;
         }
         finally
@@ -72,10 +78,12 @@ public static class ImportHelper
         }
     }
 
-    public static Task<List<ImportRow>> ReadAsync(string path) =>
-        Task.Run(() => Path.GetExtension(path).Equals(".csv", StringComparison.OrdinalIgnoreCase)
+    public static Task<List<ImportRow>> ReadAsync(string path)
+    {
+        return Task.Run(() => Path.GetExtension(path).Equals(".csv", StringComparison.OrdinalIgnoreCase)
             ? ReadCsv(path)
             : ReadXlsx(path));
+    }
 
     private static List<ImportRow> ReadXlsx(string path)
     {
@@ -96,9 +104,11 @@ public static class ImportHelper
         {
             var values = new Dictionary<string, string>();
             for (var c = 1; c <= lastCol; c++)
-                if (headers[c - 1].Length > 0) values[headers[c - 1]] = CellText(sheet.Cell(r, c));
+                if (headers[c - 1].Length > 0)
+                    values[headers[c - 1]] = CellText(sheet.Cell(r, c));
             if (values.Values.Any(v => v.Length > 0)) rows.Add(new ImportRow(r, values));
         }
+
         return rows;
     }
 
@@ -116,8 +126,10 @@ public static class ImportHelper
     {
         string[] lines;
         using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-        using (var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true))
+        using (var reader = new StreamReader(stream, Encoding.UTF8, true))
+        {
             lines = reader.ReadToEnd().Replace("\r\n", "\n").Split('\n');
+        }
 
         var headerIndex = Array.FindIndex(lines, l => l.Trim().Length > 0);
         if (headerIndex < 0) return [];
@@ -134,9 +146,11 @@ public static class ImportHelper
             var cells = SplitCsvLine(lines[i], separator);
             var values = new Dictionary<string, string>();
             for (var c = 0; c < headers.Count; c++)
-                if (headers[c].Length > 0) values[headers[c]] = c < cells.Count ? cells[c].Trim() : "";
+                if (headers[c].Length > 0)
+                    values[headers[c]] = c < cells.Count ? cells[c].Trim() : "";
             rows.Add(new ImportRow(i + 1, values));
         }
+
         return rows;
     }
 
@@ -151,14 +165,35 @@ public static class ImportHelper
             var ch = line[i];
             if (quoted)
             {
-                if (ch == '"' && i + 1 < line.Length && line[i + 1] == '"') { current.Append('"'); i++; }
-                else if (ch == '"') quoted = false;
-                else current.Append(ch);
+                if (ch == '"' && i + 1 < line.Length && line[i + 1] == '"')
+                {
+                    current.Append('"');
+                    i++;
+                }
+                else if (ch == '"')
+                {
+                    quoted = false;
+                }
+                else
+                {
+                    current.Append(ch);
+                }
             }
-            else if (ch == '"') quoted = true;
-            else if (ch == separator) { cells.Add(current.ToString()); current.Clear(); }
-            else current.Append(ch);
+            else if (ch == '"')
+            {
+                quoted = true;
+            }
+            else if (ch == separator)
+            {
+                cells.Add(current.ToString());
+                current.Clear();
+            }
+            else
+            {
+                current.Append(ch);
+            }
         }
+
         cells.Add(current.ToString());
         return cells;
     }

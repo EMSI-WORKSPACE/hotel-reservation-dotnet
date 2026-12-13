@@ -11,7 +11,7 @@ public static class QrCodeHelper
     public static byte[] GetPng(string text, int pixelsPerModule = 10)
     {
         using var generator = new QRCodeGenerator();
-        using var data = generator.CreateQrCode(text, QRCodeGenerator.ECCLevel.Q, forceUtf8: true);
+        using var data = generator.CreateQrCode(text, QRCodeGenerator.ECCLevel.Q, true);
         return new PngByteQRCode(data).GetGraphic(pixelsPerModule);
     }
 

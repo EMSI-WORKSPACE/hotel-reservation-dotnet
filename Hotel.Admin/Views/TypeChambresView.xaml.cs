@@ -2,8 +2,8 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Hotel.Admin.Helpers;
 using Hotel.Admin.Dialogs;
+using Hotel.Admin.Helpers;
 using Hotel.Core.Models;
 using Hotel.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,11 +12,20 @@ namespace Hotel.Admin.Views;
 
 public partial class TypeChambresView : UserControl
 {
-    private readonly ITypeChambreService _service;
+    // ===== Export (all pages, current search and sort). Headers match the import format. =====
+    private static readonly ExportColumn<TypeChambre>[] ExportColumns =
+    [
+        new("Name", t => t.Nom),
+        new("Description", t => t.Description),
+        new("Capacity", t => t.Capacite),
+        new("BasePrice", t => t.PrixBase)
+    ];
+
     private readonly IImportService _import;
-    private string _sortBy = "Nom";
+    private readonly ITypeChambreService _service;
     private bool _descending;
     private bool _loading;
+    private string _sortBy = "Nom";
 
     public TypeChambresView(ITypeChambreService service, IImportService import)
     {
@@ -28,7 +37,10 @@ public partial class TypeChambresView : UserControl
 
     private TypeChambre? Selected => Grid.SelectedItem as TypeChambre;
 
-    private async void UserControl_Loaded(object sender, RoutedEventArgs e) => await LoadAsync();
+    private async void UserControl_Loaded(object sender, RoutedEventArgs e)
+    {
+        await LoadAsync();
+    }
 
     private async Task LoadAsync()
     {
@@ -43,7 +55,8 @@ public partial class TypeChambresView : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Could not load room types: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show("Could not load room types: " + ex.Message, "Error", MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
         finally
         {
@@ -64,7 +77,10 @@ public partial class TypeChambresView : UserControl
         await LoadAsync();
     }
 
-    private async void Pager_PageChanged(object? sender, EventArgs e) => await LoadAsync();
+    private async void Pager_PageChanged(object? sender, EventArgs e)
+    {
+        await LoadAsync();
+    }
 
     // Sorting is done by the service (database), not by the DataGrid
     private async void Grid_Sorting(object sender, DataGridSortingEventArgs e)
@@ -78,14 +94,20 @@ public partial class TypeChambresView : UserControl
         await LoadAsync();
     }
 
-    private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateButtons();
+    private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        UpdateButtons();
+    }
 
     private async void Grid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (Selected is not null) await OpenDialogAsync(Selected);
     }
 
-    private async void Add_Click(object sender, RoutedEventArgs e) => await OpenDialogAsync(null);
+    private async void Add_Click(object sender, RoutedEventArgs e)
+    {
+        await OpenDialogAsync(null);
+    }
 
     private async void Edit_Click(object sender, RoutedEventArgs e)
     {
@@ -133,19 +155,12 @@ public partial class TypeChambresView : UserControl
         }
     }
 
-    // ===== Export (all pages, current search and sort). Headers match the import format. =====
-    private static readonly ExportColumn<TypeChambre>[] ExportColumns =
-    [
-        new("Name", t => t.Nom),
-        new("Description", t => t.Description),
-        new("Capacity", t => t.Capacite),
-        new("BasePrice", t => t.PrixBase)
-    ];
-
-    private async void Export_Click(object sender, RoutedEventArgs e) =>
+    private async void Export_Click(object sender, RoutedEventArgs e)
+    {
         await ExportHelper.ExportListAsync(this, ExportButton, "room-types", "Room types",
             async () => (await _service.SearchAsync(Search.Text, _sortBy, _descending, 1, int.MaxValue)).Items,
             ExportColumns);
+    }
 
     // ===== Import (.xlsx / .csv with the export headers). Rules are in IImportService. =====
     private async void Import_Click(object sender, RoutedEventArgs e)

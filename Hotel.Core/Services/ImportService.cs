@@ -11,7 +11,6 @@ public class ImportService(ITypeChambreService types, IChambreService rooms) : I
         var existing = await LoadTypeIdsAsync();
 
         foreach (var row in rows)
-        {
             try
             {
                 var name = row.Get("Name", "Nom");
@@ -44,7 +43,7 @@ public class ImportService(ITypeChambreService types, IChambreService rooms) : I
             {
                 result.Errors.Add($"Line {row.LineNumber}: {ex.Message}");
             }
-        }
+
         return result;
     }
 
@@ -57,7 +56,6 @@ public class ImportService(ITypeChambreService types, IChambreService rooms) : I
             .ToDictionary(g => g.Key, g => g.First().Id, StringComparer.OrdinalIgnoreCase);
 
         foreach (var row in rows)
-        {
             try
             {
                 var number = row.Get("Number", "Numero", "Numéro");
@@ -67,7 +65,8 @@ public class ImportService(ITypeChambreService types, IChambreService rooms) : I
                 if (typeName.Length == 0)
                     throw new ArgumentException("RoomType is required.");
                 if (!typeIds.TryGetValue(typeName, out var typeId))
-                    throw new ArgumentException($"Unknown room type \"{typeName}\". Import or create the room types first.");
+                    throw new ArgumentException(
+                        $"Unknown room type \"{typeName}\". Import or create the room types first.");
                 var activeText = row.Get("Active", "EstActive", "Actif");
                 if (!TryBool(activeText, out var active))
                     throw new ArgumentException($"Active must be Yes or No (found \"{activeText}\").");
@@ -89,18 +88,23 @@ public class ImportService(ITypeChambreService types, IChambreService rooms) : I
             {
                 result.Errors.Add($"Line {row.LineNumber}: {ex.Message}");
             }
-        }
+
         return result;
     }
 
-    private async Task<Dictionary<string, int>> LoadTypeIdsAsync() =>
-        (await types.GetAllAsync())
+    private async Task<Dictionary<string, int>> LoadTypeIdsAsync()
+    {
+        return (await types.GetAllAsync())
             .GroupBy(t => t.Nom.Trim(), StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First().Id, StringComparer.OrdinalIgnoreCase);
+    }
 
     // "12,5" and "12.5" both accepted
-    private static bool TryDecimal(string text, out decimal value) =>
-        decimal.TryParse(text.Replace(" ", "").Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out value);
+    private static bool TryDecimal(string text, out decimal value)
+    {
+        return decimal.TryParse(text.Replace(" ", "").Replace(',', '.'), NumberStyles.Number,
+            CultureInfo.InvariantCulture, out value);
+    }
 
     // "3" and "3.0" (Excel numbers) both accepted
     private static bool TryInt(string text, out int value)
@@ -117,11 +121,14 @@ public class ImportService(ITypeChambreService types, IChambreService rooms) : I
         switch (text.Trim().ToLowerInvariant())
         {
             case "" or "yes" or "y" or "true" or "1" or "oui" or "o" or "vrai":
-                value = true; return true;
+                value = true;
+                return true;
             case "no" or "n" or "false" or "0" or "non" or "faux":
-                value = false; return true;
+                value = false;
+                return true;
             default:
-                value = false; return false;
+                value = false;
+                return false;
         }
     }
 }

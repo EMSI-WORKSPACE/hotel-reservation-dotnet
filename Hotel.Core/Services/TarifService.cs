@@ -18,6 +18,7 @@ public class TarifService(IDbContextFactory<HotelDbContext> factory)
             var s = search.Trim();
             query = query.Where(t => t.Libelle.Contains(s) || t.TypeChambre.Nom.Contains(s));
         }
+
         if (typeId is not null) query = query.Where(t => t.TypeChambreId == typeId);
 
         query = (sortBy, descending) switch
@@ -99,7 +100,7 @@ public class TarifService(IDbContextFactory<HotelDbContext> factory)
         // Both ends included: [a, b] and [c, d] overlap when a <= d and c <= b
         var overlap = await db.Tarifs.AsNoTracking()
             .Where(t => t.TypeChambreId == tarif.TypeChambreId && t.Id != tarif.Id
-                        && t.DateDebut <= fin && debut <= t.DateFin)
+                                                               && t.DateDebut <= fin && debut <= t.DateFin)
             .OrderBy(t => t.DateDebut)
             .FirstOrDefaultAsync();
         if (overlap is not null)

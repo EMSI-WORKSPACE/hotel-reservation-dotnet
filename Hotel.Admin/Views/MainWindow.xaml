@@ -9,8 +9,8 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="230"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <!-- Sidebar -->
@@ -21,42 +21,45 @@
                     <TextBlock Text="🏨 Hotel Admin"
                                FontSize="20"
                                FontWeight="Bold"
-                               Foreground="White"/>
+                               Foreground="White" />
 
                     <TextBlock x:Name="UserText"
                                Foreground="{StaticResource AccentBrush}"
-                               Margin="0,6,0,0"/>
+                               Margin="0,6,0,0" />
                 </StackPanel>
 
                 <Button DockPanel.Dock="Bottom"
                         Content="Logout"
                         Style="{StaticResource MenuButton}"
-                        Click="Logout_Click"/>
+                        Click="Logout_Click" />
 
                 <StackPanel>
                     <Button Content="Dashboard" Style="{StaticResource MenuButton}"
-                            Click="Menu_Click" Tag="Dashboard"/>
+                            Click="Menu_Click" Tag="Dashboard" />
 
                     <Button Content="Reservations" Style="{StaticResource MenuButton}"
-                            Click="Menu_Click" Tag="Reservations"/>
+                            Click="Menu_Click" Tag="Reservations" />
 
                     <Button Content="Clients" Style="{StaticResource MenuButton}"
-                            Click="Menu_Click" Tag="Clients"/>
+                            Click="Menu_Click" Tag="Clients" />
 
                     <Button Content="Rooms" Style="{StaticResource MenuButton}"
-                            Click="Menu_Click" Tag="Rooms"/>
+                            Click="Menu_Click" Tag="Rooms" />
 
                     <Button Content="Room types" Style="{StaticResource MenuButton}"
-                            Click="Menu_Click" Tag="Room types"/>
+                            Click="Menu_Click" Tag="Room types" />
 
                     <Button Content="Payments" Style="{StaticResource MenuButton}"
-                            Click="Menu_Click" Tag="Payments"/>
+                            Click="Menu_Click" Tag="Payments" />
+
+                    <Button Content="Tarifs" Style="{StaticResource MenuButton}"
+                            Click="Menu_Click" Tag="Tarifs" />
 
                     <Button x:Name="EmployeesButton"
                             Content="Employees"
                             Style="{StaticResource MenuButton}"
                             Click="Menu_Click"
-                            Tag="Employees"/>
+                            Tag="Employees" />
                 </StackPanel>
 
             </DockPanel>
@@ -65,6 +68,6 @@
         <!-- Content -->
         <ContentControl x:Name="ContentArea"
                         Grid.Column="1"
-                        Margin="24"/>
+                        Margin="24" />
     </Grid>
 </Window>

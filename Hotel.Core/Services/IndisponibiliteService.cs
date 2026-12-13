@@ -19,6 +19,7 @@ public class IndisponibiliteService(IDbContextFactory<HotelDbContext> factory)
             var s = search.Trim();
             query = query.Where(i => i.Motif.Contains(s) || i.Chambre.Numero.Contains(s));
         }
+
         if (chambreId is not null) query = query.Where(i => i.ChambreId == chambreId);
         if (upcomingOnly)
         {

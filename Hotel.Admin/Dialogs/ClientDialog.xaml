@@ -10,9 +10,9 @@
 
     <Grid Margin="25">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <StackPanel Margin="0,0,0,18">
@@ -20,52 +20,52 @@
                        Text="Nouveau client"
                        FontSize="24"
                        FontWeight="Bold"
-                       Foreground="#1F3A5F"/>
+                       Foreground="#1F3A5F" />
 
             <TextBlock Text="Informations personnelles du client"
                        Foreground="#64748B"
-                       Margin="0,5,0,0"/>
+                       Margin="0,5,0,0" />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1"
                       VerticalScrollBarVisibility="Auto">
             <StackPanel>
 
-                <TextBlock Text="Nom *" Margin="0,8,0,5"/>
+                <TextBlock Text="Nom *" Margin="0,8,0,5" />
                 <TextBox x:Name="NomBox" Height="36"
-                         Padding="9,6"/>
+                         Padding="9,6" />
 
-                <TextBlock Text="Prénom *" Margin="0,12,0,5"/>
+                <TextBlock Text="Prénom *" Margin="0,12,0,5" />
                 <TextBox x:Name="PrenomBox" Height="36"
-                         Padding="9,6"/>
+                         Padding="9,6" />
 
-                <TextBlock Text="CIN *" Margin="0,12,0,5"/>
+                <TextBlock Text="CIN *" Margin="0,12,0,5" />
                 <TextBox x:Name="CinBox" Height="36"
-                         Padding="9,6"/>
+                         Padding="9,6" />
 
-                <TextBlock Text="Email *" Margin="0,12,0,5"/>
+                <TextBlock Text="Email *" Margin="0,12,0,5" />
                 <TextBox x:Name="EmailBox" Height="36"
-                         Padding="9,6"/>
+                         Padding="9,6" />
 
-                <TextBlock Text="Téléphone" Margin="0,12,0,5"/>
+                <TextBlock Text="Téléphone" Margin="0,12,0,5" />
                 <TextBox x:Name="TelephoneBox" Height="36"
-                         Padding="9,6"/>
+                         Padding="9,6" />
 
-                <TextBlock Text="Adresse" Margin="0,12,0,5"/>
+                <TextBlock Text="Adresse" Margin="0,12,0,5" />
                 <TextBox x:Name="AdresseBox"
                          Height="65"
                          Padding="9,6"
                          AcceptsReturn="True"
-                         TextWrapping="Wrap"/>
+                         TextWrapping="Wrap" />
 
-                <TextBlock Text="Nationalité" Margin="0,12,0,5"/>
+                <TextBlock Text="Nationalité" Margin="0,12,0,5" />
                 <TextBox x:Name="NationaliteBox" Height="36"
-                         Padding="9,6"/>
+                         Padding="9,6" />
 
                 <TextBlock Text="* Champs obligatoires"
                            Foreground="#64748B"
                            FontSize="11"
-                           Margin="0,15,0,5"/>
+                           Margin="0,15,0,5" />
 
             </StackPanel>
         </ScrollViewer>
@@ -78,7 +78,7 @@
             <Button Content="Annuler"
                     Click="Cancel_Click"
                     Padding="18,10"
-                    Margin="0,0,10,0"/>
+                    Margin="0,0,10,0" />
 
             <Button x:Name="SaveButton"
                     Content="Enregistrer"
@@ -86,7 +86,7 @@
                     Padding="18,10"
                     Background="#1F3A5F"
                     Foreground="White"
-                    BorderThickness="0"/>
+                    BorderThickness="0" />
         </StackPanel>
     </Grid>
 </Window>

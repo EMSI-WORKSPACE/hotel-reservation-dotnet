@@ -23,9 +23,11 @@ public class ImageChambreService(IDbContextFactory<HotelDbContext> factory)
             throw new ArgumentException("The selected file does not exist.");
         var ext = Path.GetExtension(sourceFilePath).ToLowerInvariant();
         if (!ImageStorage.AllowedExtensions.Contains(ext))
-            throw new ArgumentException($"Unsupported file type \"{ext}\". Allowed: {string.Join(", ", ImageStorage.AllowedExtensions)}.");
+            throw new ArgumentException(
+                $"Unsupported file type \"{ext}\". Allowed: {string.Join(", ", ImageStorage.AllowedExtensions)}.");
         if (new FileInfo(sourceFilePath).Length > ImageStorage.MaxFileBytes)
-            throw new ArgumentException($"The image is too large (max {ImageStorage.MaxFileBytes / (1024 * 1024)} MB).");
+            throw new ArgumentException(
+                $"The image is too large (max {ImageStorage.MaxFileBytes / (1024 * 1024)} MB).");
 
         var root = ImageStorage.GetRootFolder(); // clear error if IMAGES_DIR is wrong
 
@@ -82,6 +84,7 @@ public class ImageChambreService(IDbContextFactory<HotelDbContext> factory)
                 .OrderBy(i => i.Id).FirstOrDefaultAsync();
             if (next is not null) next.EstPrincipale = true;
         }
+
         await db.SaveChangesAsync();
 
         // The database is the source of truth: a file that cannot be deleted is only left on disk
@@ -91,8 +94,15 @@ public class ImageChambreService(IDbContextFactory<HotelDbContext> factory)
 
     private static void TryDeleteFile(string path)
     {
-        try { if (File.Exists(path)) File.Delete(path); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
+        try
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
     }
 }

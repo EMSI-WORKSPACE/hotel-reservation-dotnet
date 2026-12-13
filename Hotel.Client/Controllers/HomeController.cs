@@ -1,15 +1,11 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 using Hotel.Client.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Hotel.Client.Controllers;
 
 public class HomeController : Controller
 {
-
-
-
-
     public IActionResult Index()
     {
         return View();

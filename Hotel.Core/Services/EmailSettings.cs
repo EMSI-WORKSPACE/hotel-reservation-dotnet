@@ -10,10 +10,9 @@ public class EmailSettings
     public string Password { get; init; } = "";
     public string From { get; init; } = "";
     public string FromName { get; init; } = "Hotel Reservation";
-    
+
     public static EmailSettings FromEnv()
     {
-       
         return new EmailSettings
         {
             Host = Env.Get("SMTP_HOST"),

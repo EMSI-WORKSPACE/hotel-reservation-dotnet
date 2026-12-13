@@ -11,7 +11,7 @@ public class TypeChambreService(IDbContextFactory<HotelDbContext> factory)
         string? search, string? sortBy, bool descending, int page, int pageSize)
     {
         await using var db = await Factory.CreateDbContextAsync();
-        IQueryable<TypeChambre> query = db.TypesChambre.AsNoTracking();
+        var query = db.TypesChambre.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(search))
         {

@@ -2,8 +2,8 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Hotel.Admin.Helpers;
 using Hotel.Admin.Dialogs;
+using Hotel.Admin.Helpers;
 using Hotel.Core.Models;
 using Hotel.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,14 +12,23 @@ namespace Hotel.Admin.Views;
 
 public partial class TarifsView : UserControl
 {
-    private sealed record TypeOption(int? Id, string Name);
+    // ===== Export (all pages, current filters and sort) =====
+    private static readonly ExportColumn<Tarif>[] ExportColumns =
+    [
+        new("RoomType", t => t.TypeChambre.Nom),
+        new("Label", t => t.Libelle),
+        new("From", t => t.DateDebut),
+        new("To", t => t.DateFin),
+        new("PricePerNight", t => t.PrixParNuit),
+        new("BasePrice", t => t.TypeChambre.PrixBase)
+    ];
 
     private readonly ITarifService _tarifs;
     private readonly ITypeChambreService _types;
-    private string _sortBy = "DateDebut";
     private bool _descending;
-    private bool _loading;
     private bool _filtersReady;
+    private bool _loading;
+    private string _sortBy = "DateDebut";
 
     public TarifsView(ITarifService tarifs, ITypeChambreService types)
     {
@@ -51,7 +60,8 @@ public partial class TarifsView : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Could not load room types: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show("Could not load room types: " + ex.Message, "Error", MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
         finally
         {
@@ -73,7 +83,8 @@ public partial class TarifsView : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Could not load tariffs: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show("Could not load tariffs: " + ex.Message, "Error", MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
         finally
         {
@@ -101,7 +112,10 @@ public partial class TarifsView : UserControl
         await LoadAsync();
     }
 
-    private async void Pager_PageChanged(object? sender, EventArgs e) => await LoadAsync();
+    private async void Pager_PageChanged(object? sender, EventArgs e)
+    {
+        await LoadAsync();
+    }
 
     private async void Grid_Sorting(object sender, DataGridSortingEventArgs e)
     {
@@ -114,14 +128,20 @@ public partial class TarifsView : UserControl
         await LoadAsync();
     }
 
-    private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateButtons();
+    private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        UpdateButtons();
+    }
 
     private async void Grid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (Selected is not null) await OpenDialogAsync(Selected);
     }
 
-    private async void Add_Click(object sender, RoutedEventArgs e) => await OpenDialogAsync(null);
+    private async void Add_Click(object sender, RoutedEventArgs e)
+    {
+        await OpenDialogAsync(null);
+    }
 
     private async void Edit_Click(object sender, RoutedEventArgs e)
     {
@@ -155,20 +175,13 @@ public partial class TarifsView : UserControl
         }
     }
 
-    // ===== Export (all pages, current filters and sort) =====
-    private static readonly ExportColumn<Tarif>[] ExportColumns =
-    [
-        new("RoomType", t => t.TypeChambre.Nom),
-        new("Label", t => t.Libelle),
-        new("From", t => t.DateDebut),
-        new("To", t => t.DateFin),
-        new("PricePerNight", t => t.PrixParNuit),
-        new("BasePrice", t => t.TypeChambre.PrixBase)
-    ];
-
-    private async void Export_Click(object sender, RoutedEventArgs e) =>
+    private async void Export_Click(object sender, RoutedEventArgs e)
+    {
         await ExportHelper.ExportListAsync(this, ExportButton, "tariffs", "Tariffs",
             async () => (await _tarifs.SearchAsync(Search.Text, SelectedTypeId, _sortBy, _descending,
                 1, int.MaxValue)).Items,
             ExportColumns);
+    }
+
+    private sealed record TypeOption(int? Id, string Name);
 }

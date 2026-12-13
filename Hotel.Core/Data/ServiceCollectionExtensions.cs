@@ -10,8 +10,7 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         string connectionString)
     {
-        services.AddDbContextFactory<HotelDbContext>(
-            options => options.UseMySQL(connectionString));
+        services.AddDbContextFactory<HotelDbContext>(options => options.UseMySQL(connectionString));
 
         services.AddScoped(typeof(IService<>), typeof(Service<>));
 
@@ -25,11 +24,13 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITarifService, TarifService>();
         services.AddScoped<IIndisponibiliteService, IndisponibiliteService>();
         services.AddScoped<IImportService, ImportService>();
-        
+
         services.AddScoped<IEmployeService, EmployeService>();
 
         services.AddScoped<IClientService, ClientService>();
-        
+
+        services.AddScoped<ITarifService, TarifService>();
+
         return services;
     }
 }

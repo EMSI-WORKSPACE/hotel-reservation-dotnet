@@ -18,22 +18,22 @@ public class EmployeService(IDbContextFactory<HotelDbContext> factory) : IEmploy
         if (page < 1) page = 1;
 
         await using var db = await factory.CreateDbContextAsync();
-        IQueryable<Employe> q = db.Employes.AsNoTracking();
+        var q = db.Employes.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(search))
         {
             var s = search.Trim().ToLower();
             q = q.Where(e => e.Nom.ToLower().Contains(s)
-                          || e.Prenom.ToLower().Contains(s)
-                          || e.Email.ToLower().Contains(s)
-                          || e.Matricule.ToLower().Contains(s)
-                          || e.Telephone.ToLower().Contains(s));
+                             || e.Prenom.ToLower().Contains(s)
+                             || e.Email.ToLower().Contains(s)
+                             || e.Matricule.ToLower().Contains(s)
+                             || e.Telephone.ToLower().Contains(s));
         }
 
         if (role.HasValue) q = q.Where(e => e.Role == role.Value);
         if (active.HasValue) q = q.Where(e => e.EstActif == active.Value);
 
-        IOrderedQueryable<Employe> ordered = sortBy switch
+        var ordered = sortBy switch
         {
             "Prenom" => descending ? q.OrderByDescending(e => e.Prenom) : q.OrderBy(e => e.Prenom),
             "Email" => descending ? q.OrderByDescending(e => e.Email) : q.OrderBy(e => e.Email),
@@ -50,7 +50,7 @@ public class EmployeService(IDbContextFactory<HotelDbContext> factory) : IEmploy
         if (page > totalPages) page = totalPages;
 
         var items = await ordered
-            .ThenBy(e => e.Id)               // stable order so pages never overlap
+            .ThenBy(e => e.Id) // stable order so pages never overlap
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
@@ -93,6 +93,7 @@ public class EmployeService(IDbContextFactory<HotelDbContext> factory) : IEmploy
         {
             throw new EmployeException("Could not save: the e-mail or the employee ID may already be in use.");
         }
+
         return employe;
     }
 
@@ -111,7 +112,8 @@ public class EmployeService(IDbContextFactory<HotelDbContext> factory) : IEmploy
             throw new EmployeException("This e-mail address is already used.");
 
         var losesAdminRight = emp.Role == RoleEmploye.Administrateur && emp.EstActif
-                              && (employe.Role != RoleEmploye.Administrateur || !employe.EstActif);
+                                                                     && (employe.Role != RoleEmploye.Administrateur ||
+                                                                         !employe.EstActif);
         if (losesAdminRight) await EnsureAnotherAdminAsync(db, emp.Id);
 
         emp.Nom = employe.Nom.Trim();
@@ -181,7 +183,8 @@ public class EmployeService(IDbContextFactory<HotelDbContext> factory) : IEmploy
         }
         catch (DbUpdateException)
         {
-            throw new EmployeException("This employee is linked to other data and cannot be deleted. Deactivate the account instead.");
+            throw new EmployeException(
+                "This employee is linked to other data and cannot be deleted. Deactivate the account instead.");
         }
     }
 
@@ -230,8 +233,8 @@ public class EmployeService(IDbContextFactory<HotelDbContext> factory) : IEmploy
         {
             candidate = $"EMP{n:000}";
             n++;
-        }
-        while (await db.Employes.AnyAsync(e => e.Matricule == candidate));
+        } while (await db.Employes.AnyAsync(e => e.Matricule == candidate));
+
         return candidate;
     }
 }

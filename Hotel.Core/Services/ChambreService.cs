@@ -1,6 +1,6 @@
 using Hotel.Core.Data;
-using Hotel.Core.Models;
 using Hotel.Core.Enums;
+using Hotel.Core.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Hotel.Core.Services;
@@ -16,11 +16,11 @@ public class ChambreService(IDbContextFactory<HotelDbContext> factory)
         return await db.Chambres.AsNoTracking()
             .Include(c => c.TypeChambre)
             .Where(c => c.EstActive
-                && !c.Indisponibilites.Any(i => i.DateDebut < depart && i.DateFin > arrivee)
-                && !c.LignesReservation.Any(l =>
-                       l.Reservation.Statut != StatutReservation.Annulee
-                    && l.Reservation.DateArrivee < depart
-                    && l.Reservation.DateDepart > arrivee))
+                        && !c.Indisponibilites.Any(i => i.DateDebut < depart && i.DateFin > arrivee)
+                        && !c.LignesReservation.Any(l =>
+                            l.Reservation.Statut != StatutReservation.Annulee
+                            && l.Reservation.DateArrivee < depart
+                            && l.Reservation.DateDepart > arrivee))
             .ToListAsync();
     }
 
@@ -35,6 +35,7 @@ public class ChambreService(IDbContextFactory<HotelDbContext> factory)
             var s = search.Trim();
             query = query.Where(c => c.Numero.Contains(s) || c.TypeChambre.Nom.Contains(s));
         }
+
         if (typeId is not null) query = query.Where(c => c.TypeChambreId == typeId);
         if (active is not null) query = query.Where(c => c.EstActive == active);
 

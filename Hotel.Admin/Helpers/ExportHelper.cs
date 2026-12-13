@@ -11,11 +11,11 @@ namespace Hotel.Admin.Helpers;
 public sealed record ExportColumn<T>(string Header, Func<T, object?> Value);
 
 /// <summary>
-/// Excel (.xlsx) and CSV export for any list. Usage:
-///   var path = ExportHelper.AskPath(Window.GetWindow(this), "clients");
-///   if (path is null) return;
-///   await ExportHelper.WriteAsync(path, "Clients", rows, columns);
-/// CSV: UTF-8 with BOM, ';' separator, so it opens directly in Excel (French Windows).
+///     Excel (.xlsx) and CSV export for any list. Usage:
+///     var path = ExportHelper.AskPath(Window.GetWindow(this), "clients");
+///     if (path is null) return;
+///     await ExportHelper.WriteAsync(path, "Clients", rows, columns);
+///     CSV: UTF-8 with BOM, ';' separator, so it opens directly in Excel (French Windows).
 /// </summary>
 public static class ExportHelper
 {
@@ -35,8 +35,8 @@ public static class ExportHelper
     }
 
     /// <summary>
-    /// Full "Export" button flow for a list screen: asks the file, loads the rows (all pages, current
-    /// filters), writes the file and shows the result. Errors are shown in a message, never thrown.
+    ///     Full "Export" button flow for a list screen: asks the file, loads the rows (all pages, current
+    ///     filters), writes the file and shows the result. Errors are shown in a message, never thrown.
     /// </summary>
     public static async Task ExportListAsync<T>(FrameworkElement view, UIElement button, string baseName,
         string sheetName, Func<Task<List<T>>> loadRows, IReadOnlyList<ExportColumn<T>> columns)
@@ -70,14 +70,16 @@ public static class ExportHelper
     }
 
     public static Task WriteAsync<T>(string path, string sheetName, IReadOnlyList<T> rows,
-        IReadOnlyList<ExportColumn<T>> columns) =>
-        Task.Run(() =>
+        IReadOnlyList<ExportColumn<T>> columns)
+    {
+        return Task.Run(() =>
         {
             if (Path.GetExtension(path).Equals(".csv", StringComparison.OrdinalIgnoreCase))
                 WriteCsv(path, rows, columns);
             else
                 WriteXlsx(path, sheetName, rows, columns);
         });
+    }
 
     private static void WriteXlsx<T>(string path, string sheetName, IReadOnlyList<T> rows,
         IReadOnlyList<ExportColumn<T>> columns)
@@ -124,19 +126,24 @@ public static class ExportHelper
         sb.AppendLine(string.Join(";", columns.Select(c => Escape(c.Header))));
         foreach (var row in rows)
             sb.AppendLine(string.Join(";", columns.Select(c => Escape(Format(c.Value(row))))));
-        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        File.WriteAllText(path, sb.ToString(), new UTF8Encoding(true));
     }
 
-    private static string Format(object? value) => value switch
+    private static string Format(object? value)
     {
-        null => "",
-        DateTime d => d.TimeOfDay == TimeSpan.Zero ? d.ToString("dd/MM/yyyy") : d.ToString("dd/MM/yyyy HH:mm"),
-        decimal m => m.ToString("0.00", CultureInfo.CurrentCulture),
-        bool b => b ? "Yes" : "No",
-        IFormattable f => f.ToString(null, CultureInfo.CurrentCulture),
-        _ => value.ToString() ?? ""
-    };
+        return value switch
+        {
+            null => "",
+            DateTime d => d.TimeOfDay == TimeSpan.Zero ? d.ToString("dd/MM/yyyy") : d.ToString("dd/MM/yyyy HH:mm"),
+            decimal m => m.ToString("0.00", CultureInfo.CurrentCulture),
+            bool b => b ? "Yes" : "No",
+            IFormattable f => f.ToString(null, CultureInfo.CurrentCulture),
+            _ => value.ToString() ?? ""
+        };
+    }
 
-    private static string Escape(string text) =>
-        text.IndexOfAny([';', '"', '\n', '\r']) >= 0 ? "\"" + text.Replace("\"", "\"\"") + "\"" : text;
+    private static string Escape(string text)
+    {
+        return text.IndexOfAny([';', '"', '\n', '\r']) >= 0 ? "\"" + text.Replace("\"", "\"\"") + "\"" : text;
+    }
 }

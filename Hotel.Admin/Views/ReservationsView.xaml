@@ -1,4 +1,3 @@
-
 <UserControl x:Class="Hotel.Admin.Views.ReservationsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -6,11 +5,11 @@
 
     <Grid Margin="28">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Header -->
@@ -19,15 +18,15 @@
                     DockPanel.Dock="Right"
                     Style="{StaticResource PrimaryButton}"
                     VerticalAlignment="Center"
-                    Click="Create_Click"/>
+                    Click="Create_Click" />
 
             <StackPanel>
                 <TextBlock Text="Gestion des réservations"
                            Style="{StaticResource PageTitle}"
-                           Margin="0,0,0,4"/>
+                           Margin="0,0,0,4" />
 
                 <TextBlock Text="Créer, confirmer, annuler et suivre les séjours."
-                           Style="{StaticResource MutedText}"/>
+                           Style="{StaticResource MutedText}" />
             </StackPanel>
         </DockPanel>
 
@@ -38,40 +37,40 @@
 
             <Border Style="{StaticResource Card}" Margin="0,0,10,0">
                 <StackPanel>
-                    <TextBlock Text="Toutes" Style="{StaticResource MutedText}"/>
+                    <TextBlock Text="Toutes" Style="{StaticResource MutedText}" />
                     <TextBlock x:Name="TotalCount"
                                FontSize="25"
-                               FontWeight="Bold"/>
+                               FontWeight="Bold" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource Card}" Margin="0,0,10,0">
                 <StackPanel>
-                    <TextBlock Text="En attente" Style="{StaticResource MutedText}"/>
+                    <TextBlock Text="En attente" Style="{StaticResource MutedText}" />
                     <TextBlock x:Name="PendingCount"
                                FontSize="25"
                                FontWeight="Bold"
-                               Foreground="{StaticResource AccentBrush}"/>
+                               Foreground="{StaticResource AccentBrush}" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource Card}" Margin="0,0,10,0">
                 <StackPanel>
-                    <TextBlock Text="Confirmées" Style="{StaticResource MutedText}"/>
+                    <TextBlock Text="Confirmées" Style="{StaticResource MutedText}" />
                     <TextBlock x:Name="ConfirmedCount"
                                FontSize="25"
                                FontWeight="Bold"
-                               Foreground="{StaticResource SuccessBrush}"/>
+                               Foreground="{StaticResource SuccessBrush}" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Text="Annulées" Style="{StaticResource MutedText}"/>
+                    <TextBlock Text="Annulées" Style="{StaticResource MutedText}" />
                     <TextBlock x:Name="CancelledCount"
                                FontSize="25"
                                FontWeight="Bold"
-                               Foreground="{StaticResource DangerBrush}"/>
+                               Foreground="{StaticResource DangerBrush}" />
                 </StackPanel>
             </Border>
         </UniformGrid>
@@ -81,19 +80,19 @@
             <Button Content="Actualiser"
                     DockPanel.Dock="Right"
                     Style="{StaticResource SecondaryButton}"
-                    Click="Refresh_Click"/>
+                    Click="Refresh_Click" />
 
             <ComboBox x:Name="StatusCombo"
                       Width="180"
                       Margin="10,0,0,0"
                       DockPanel.Dock="Right"
-                      SelectionChanged="StatusCombo_SelectionChanged"/>
+                      SelectionChanged="StatusCombo_SelectionChanged" />
 
             <TextBox x:Name="SearchBox"
                      Width="300"
                      HorizontalAlignment="Left"
                      ToolTip="Référence, client, CIN, email ou téléphone"
-                     TextChanged="SearchBox_TextChanged"/>
+                     TextChanged="SearchBox_TextChanged" />
         </DockPanel>
 
         <!-- Table -->
@@ -114,43 +113,43 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Référence"
                                             Binding="{Binding Reference}"
-                                            Width="1.2*"/>
+                                            Width="1.2*" />
 
                         <DataGridTextColumn Header="Client"
                                             Binding="{Binding ClientName}"
-                                            Width="1.4*"/>
+                                            Width="1.4*" />
 
                         <DataGridTextColumn Header="Arrivée"
                                             Binding="{Binding DateArrivee, StringFormat={}{0:dd/MM/yyyy}}"
-                                            Width="*"/>
+                                            Width="*" />
 
                         <DataGridTextColumn Header="Départ"
                                             Binding="{Binding DateDepart, StringFormat={}{0:dd/MM/yyyy}}"
-                                            Width="*"/>
+                                            Width="*" />
 
                         <DataGridTextColumn Header="Personnes"
                                             Binding="{Binding NombrePersonnes}"
-                                            Width="*"/>
+                                            Width="*" />
 
                         <DataGridTextColumn Header="Chambres"
                                             Binding="{Binding Rooms}"
-                                            Width="1.2*"/>
+                                            Width="1.2*" />
 
                         <DataGridTextColumn Header="Montant"
                                             Binding="{Binding MontantTotal, StringFormat={}{0:N2}}"
-                                            Width="*"/>
+                                            Width="*" />
 
                         <DataGridTextColumn Header="Statut"
                                             Binding="{Binding Statut}"
-                                            Width="*"/>
+                                            Width="*" />
 
                         <DataGridTextColumn Header="Payé"
                                             Binding="{Binding Paid, StringFormat={}{0:N2}}"
-                                            Width="*"/>
+                                            Width="*" />
 
                         <DataGridTextColumn Header="Reste"
                                             Binding="{Binding Solde, StringFormat={}{0:N2}}"
-                                            Width="*"/>
+                                            Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
 
@@ -161,7 +160,7 @@
                            FontSize="15"
                            Foreground="{StaticResource MutedTextBrush}"
                            Visibility="Collapsed"
-                           IsHitTestVisible="False"/>
+                           IsHitTestVisible="False" />
             </Grid>
         </Border>
 
@@ -174,24 +173,32 @@
                        Style="{StaticResource MutedText}"
                        TextWrapping="Wrap"
                        Text="Sélectionnez une réservation pour afficher son suivi."
-                       Margin="0,0,0,12"/>
+                       Margin="0,0,0,12" />
 
             <!-- Action buttons on a separate line -->
+
             <StackPanel Orientation="Horizontal"
                         HorizontalAlignment="Right">
+
+                <Button x:Name="QrButton"
+                        Content="QR Code"
+                        Style="{StaticResource SecondaryButton}"
+                        Margin="0,0,8,0"
+                        IsEnabled="False"
+                        Click="Qr_Click" />
 
                 <Button x:Name="ConfirmButton"
                         Content="Confirmer"
                         Style="{StaticResource SuccessButton}"
                         Margin="0,0,8,0"
                         IsEnabled="False"
-                        Click="Confirm_Click"/>
+                        Click="Confirm_Click" />
 
                 <Button x:Name="CancelButton"
                         Content="Annuler la réservation"
                         Style="{StaticResource DangerButton}"
                         IsEnabled="False"
-                        Click="Cancel_Click"/>
+                        Click="Cancel_Click" />
 
             </StackPanel>
 

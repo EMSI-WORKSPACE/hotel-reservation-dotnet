@@ -1,6 +1,4 @@
-using System;
 using System.ComponentModel;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -15,13 +13,13 @@ namespace Hotel.Admin.Views;
 public partial class EmployesView : UserControl
 {
     private readonly IEmployeService _service;
+    private int _loadVersion; // ignores the answer of an outdated request
+    private int _page = 1;
+    private int _pageSize = 10;
+    private bool _ready; // filters only reload once the first load is done
 
     private string _sortBy = "Nom";
     private bool _sortDescending;
-    private int _page = 1;
-    private int _pageSize = 10;
-    private int _loadVersion;       // ignores the answer of an outdated request
-    private bool _ready;            // filters only reload once the first load is done
 
     public EmployesView(IEmployeService service)
     {
@@ -59,7 +57,7 @@ public partial class EmployesView : UserControl
 
             var result = await _service.GetPageAsync(SearchBox.Text, role, active,
                 _sortBy, _sortDescending, _page, _pageSize);
-            if (version != _loadVersion) return;   // a newer request replaced this one
+            if (version != _loadVersion) return; // a newer request replaced this one
 
             _page = result.Page;
             EmployeesGrid.ItemsSource = result.Items;
@@ -86,7 +84,10 @@ public partial class EmployesView : UserControl
     }
 
     // ---------- search, filters, pagination ----------
-    private async void Search_Click(object sender, RoutedEventArgs e) => await ReloadFromFirstPageAsync();
+    private async void Search_Click(object sender, RoutedEventArgs e)
+    {
+        await ReloadFromFirstPageAsync();
+    }
 
     private async void SearchBox_KeyDown(object sender, KeyEventArgs e)
     {
@@ -111,7 +112,7 @@ public partial class EmployesView : UserControl
 
     private async void Reset_Click(object sender, RoutedEventArgs e)
     {
-        _ready = false;                       // avoid one reload per control being reset
+        _ready = false; // avoid one reload per control being reset
         SearchBox.Text = "";
         RoleFilter.SelectedIndex = 0;
         StatusFilter.SelectedIndex = 0;
@@ -127,7 +128,7 @@ public partial class EmployesView : UserControl
 
     private async void Next_Click(object sender, RoutedEventArgs e)
     {
-        _page++;                              // the service corrects it if it is too high
+        _page++; // the service corrects it if it is too high
         await LoadAsync();
     }
 
@@ -170,9 +171,7 @@ public partial class EmployesView : UserControl
         if (e.OriginalSource is DependencyObject source
             && ItemsControl.ContainerFromElement(EmployeesGrid, source) is DataGridRow
             && Selected != null)
-        {
             Edit_Click(sender, e);
-        }
     }
 
     // ---------- actions ----------
@@ -252,7 +251,9 @@ public partial class EmployesView : UserControl
         }
     }
 
-    private static bool Confirm(string message) =>
-        MessageBox.Show(message, "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question)
-            == MessageBoxResult.Yes;
+    private static bool Confirm(string message)
+    {
+        return MessageBox.Show(message, "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question)
+               == MessageBoxResult.Yes;
+    }
 }

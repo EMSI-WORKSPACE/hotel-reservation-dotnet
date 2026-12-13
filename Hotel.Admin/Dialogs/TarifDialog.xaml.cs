@@ -10,8 +10,8 @@ public partial class TarifDialog : Window
 {
     private readonly ITarifService _tarifs;
     private readonly ITypeChambreService _types;
-    private Tarif? _tarif;      // null = new
     private int? _defaultTypeId; // preselected type for a new tariff
+    private Tarif? _tarif; // null = new
 
     public TarifDialog(ITarifService tarifs, ITypeChambreService types)
     {
@@ -43,6 +43,7 @@ public partial class TarifDialog : Window
                 ErrorText.Text = "No room type exists yet. Create a room type first.";
                 return;
             }
+
             TypeBox.SelectedValue = _tarif?.TypeChambreId ?? _defaultTypeId;
             SaveButton.IsEnabled = true;
         }
@@ -60,6 +61,7 @@ public partial class TarifDialog : Window
             ErrorText.Text = "Choose a start date and an end date.";
             return;
         }
+
         if (!InputParser.TryDecimal(PriceBox.Text, out var price))
         {
             ErrorText.Text = "Price must be a number (e.g. 650 or 650.50).";

@@ -1,12 +1,11 @@
-
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Threading;
 using Hotel.Admin.Dialogs;
 using Hotel.Core.Enums;
 using Hotel.Core.Models;
 using Hotel.Core.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Hotel.Admin.Views;
 
@@ -14,108 +13,60 @@ public partial class ReservationsView : UserControl
 {
     private readonly IReservationService _reservationService;
 
-    private readonly ObservableCollection<ReservationRow> _reservations = [];
-
-    private readonly DispatcherTimer _searchTimer;
-
-    private CancellationTokenSource? _loadCts;
-
-    private bool _isInitialized;
-    private bool _isLoading;
-
-    public ObservableCollection<ReservationRow> Reservations => _reservations;
+    private bool _loading;
 
     public ReservationsView(IReservationService reservationService)
     {
         InitializeComponent();
 
         _reservationService = reservationService
-            ?? throw new ArgumentNullException(nameof(reservationService));
+                              ?? throw new ArgumentNullException(nameof(reservationService));
 
+        // Connect the XAML bindings to this UserControl.
         DataContext = this;
 
-        _searchTimer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromMilliseconds(350)
-        };
+        // Populate the status filter.
+        StatusCombo.ItemsSource = Enum.GetValues<StatutReservation>();
 
-        _searchTimer.Tick += SearchTimer_Tick;
-
-        Loaded += ReservationsPage_Loaded;
-        Unloaded += ReservationsPage_Unloaded;
+        // Load reservations when the page opens.
+        Loaded += ReservationsView_Loaded;
     }
+
+    public ObservableCollection<ReservationRow> Reservations { get; } = [];
 
     private StatutReservation? SelectedStatus =>
-        StatusCombo.SelectedItem is StatutReservation status
-            ? status
-            : null;
+        StatusCombo.SelectedItem is StatutReservation value ? value : null;
 
-    private async void ReservationsPage_Loaded(
+    private ReservationRow? Selected =>
+        ReservationsGrid.SelectedItem as ReservationRow;
+
+    private async void ReservationsView_Loaded(
         object sender,
         RoutedEventArgs e)
     {
-        if (_isInitialized)
-            return;
-
-        StatusCombo.ItemsSource = new object[]
-        {
-            "Tous les statuts",
-            StatutReservation.EnAttente,
-            StatutReservation.Confirmee,
-            StatutReservation.Annulee,
-            StatutReservation.Terminee
-        };
-
-        StatusCombo.SelectedIndex = 0;
-
-        _isInitialized = true;
+        Loaded -= ReservationsView_Loaded;
 
         await LoadAsync();
-    }
-    
-    
-    private void ReservationsPage_Unloaded(
-        object sender,
-        RoutedEventArgs e)
-    {
-        _searchTimer.Stop();
-
-        _loadCts?.Cancel();
-        _loadCts?.Dispose();
-        _loadCts = null;
     }
 
     private async Task LoadAsync()
     {
-        if (_isLoading)
-        {
-            _loadCts?.Cancel();
-        }
+        if (_loading) return;
 
-        var currentCts = new CancellationTokenSource();
-
-        var previousCts = _loadCts;
-        _loadCts = currentCts;
-
-        previousCts?.Cancel();
-
-        _isLoading = true;
+        _loading = true;
         LoadingText.Visibility = Visibility.Visible;
+        ReservationsGrid.IsEnabled = false;
 
         try
         {
             var items = await _reservationService.GetReservationsAsync(
-                search: SearchBox.Text,
-                status: SelectedStatus,
-                cancellationToken: currentCts.Token);
+                SearchBox.Text,
+                SelectedStatus);
 
-            if (currentCts.IsCancellationRequested)
-                return;
+            Reservations.Clear();
 
-            _reservations.Clear();
-
-            foreach (var reservation in items)
-                _reservations.Add(new ReservationRow(reservation));
+            foreach (var item in items)
+                Reservations.Add(new ReservationRow(item));
 
             TotalCount.Text = items.Count.ToString();
 
@@ -128,72 +79,44 @@ public partial class ReservationsView : UserControl
             CancelledCount.Text = items.Count(r =>
                 r.Statut == StatutReservation.Annulee).ToString();
 
-            ReservationsGrid.SelectedItem = null;
-
             UpdateActions();
-        }
-        catch (OperationCanceledException)
-        {
-            // A newer search replaced this one.
+
+            if (items.Count == 0)
+                TrackingText.Text = "Aucune réservation trouvée.";
         }
         catch (Exception ex)
         {
-            if (!currentCts.IsCancellationRequested)
-            {
-                MessageBox.Show(
-                    ex.Message,
-                    "Chargement des réservations",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
+            MessageBox.Show(
+                ex.ToString(),
+                "Erreur de chargement des réservations",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
         finally
         {
-            if (ReferenceEquals(_loadCts, currentCts))
-            {
-                _isLoading = false;
-                LoadingText.Visibility = Visibility.Collapsed;
-            }
-
-            if (ReferenceEquals(_loadCts, currentCts))
-                _loadCts = null;
-
-            currentCts.Dispose();
+            LoadingText.Visibility = Visibility.Collapsed;
+            ReservationsGrid.IsEnabled = true;
+            _loading = false;
         }
-    }
-
-    private void SearchBox_TextChanged(
-        object sender,
-        TextChangedEventArgs e)
-    {
-        if (!_isInitialized)
-            return;
-
-        _searchTimer.Stop();
-        _searchTimer.Start();
-    }
-
-    private async void SearchTimer_Tick(object? sender, EventArgs e)
-    {
-        _searchTimer.Stop();
-        await LoadAsync();
-    }
-
-    private async void StatusCombo_SelectionChanged(
-        object sender,
-        SelectionChangedEventArgs e)
-    {
-        if (!_isInitialized)
-            return;
-
-        _searchTimer.Stop();
-        await LoadAsync();
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e)
     {
-        _searchTimer.Stop();
         await LoadAsync();
+    }
+
+    private async void StatusCombo_SelectionChanged(
+        object sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded)
+            await LoadAsync();
+    }
+
+    private async void SearchBox_TextChanged(
+        object sender, TextChangedEventArgs e)
+    {
+        if (IsLoaded)
+            await LoadAsync();
     }
 
     private async void Create_Click(object sender, RoutedEventArgs e)
@@ -203,40 +126,32 @@ public partial class ReservationsView : UserControl
             Owner = Window.GetWindow(this)
         };
 
-        if (dialog.ShowDialog() != true)
-            return;
+        if (dialog.ShowDialog() == true)
+        {
+            await LoadAsync();
 
-        await LoadAsync();
-
-        MessageBox.Show(
-            $"Réservation {dialog.CreatedReservation?.Reference} créée avec succès.",
-            "Réservation créée",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+            MessageBox.Show(
+                $"Réservation {dialog.CreatedReservation?.Reference} créée avec succès.",
+                "Réservation créée",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
     }
 
-    private ReservationRow? Selected =>
-        ReservationsGrid.SelectedItem as ReservationRow;
-
     private void ReservationsGrid_SelectionChanged(
-        object sender,
-        SelectionChangedEventArgs e)
+        object sender, SelectionChangedEventArgs e)
     {
         var row = Selected;
 
         if (row is null)
-        {
             TrackingText.Text =
                 "Sélectionnez une réservation pour afficher son suivi.";
-        }
         else
-        {
             TrackingText.Text =
-                $"{row.Reference} • {row.Statut} • " +
-                $"{row.DateArrivee:dd/MM/yyyy} → {row.DateDepart:dd/MM/yyyy} • " +
-                $"{row.Rooms} • Payé : {row.Paid:N2} MAD / " +
+                $"{row.Reference}  •  {row.Statut}  •  " +
+                $"{row.DateArrivee:dd/MM/yyyy} → {row.DateDepart:dd/MM/yyyy}  •  " +
+                $"{row.Rooms}  •  Payé : {row.Paid:N2} MAD / " +
                 $"Reste : {row.Solde:N2} MAD";
-        }
 
         UpdateActions();
     }
@@ -244,6 +159,9 @@ public partial class ReservationsView : UserControl
     private void UpdateActions()
     {
         var row = Selected;
+
+        // QR is available for every selected reservation.
+        QrButton.IsEnabled = row is not null;
 
         ConfirmButton.IsEnabled =
             row?.Statut == StatutReservation.EnAttente;
@@ -255,10 +173,52 @@ public partial class ReservationsView : UserControl
                 StatutReservation.Terminee);
     }
 
-    private async void Confirm_Click(object sender, RoutedEventArgs e)
+    // -------------------------------------------------------
+    // SHOW RESERVATION QR CODE
+    // -------------------------------------------------------
+
+    private void Qr_Click(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } row)
+        {
+            MessageBox.Show(
+                "Veuillez sélectionner une réservation.",
+                "QR Code",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
             return;
+        }
+
+        try
+        {
+            var dialog =
+                App.Services.GetRequiredService<ReservationQrDialog>();
+
+            dialog.Owner = Window.GetWindow(this);
+
+            // Pass the selected reservation database ID.
+            dialog.Init(row.Id);
+
+            dialog.ShowDialog();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                ex.Message,
+                "Erreur QR Code",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+    }
+
+    // -------------------------------------------------------
+    // CONFIRM RESERVATION
+    // -------------------------------------------------------
+
+    private async void Confirm_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } row) return;
 
         if (MessageBox.Show(
                 $"Confirmer la réservation {row.Reference} ?",
@@ -282,10 +242,13 @@ public partial class ReservationsView : UserControl
         }
     }
 
+    // -------------------------------------------------------
+    // CANCEL RESERVATION
+    // -------------------------------------------------------
+
     private async void Cancel_Click(object sender, RoutedEventArgs e)
     {
-        if (Selected is not { } row)
-            return;
+        if (Selected is not { } row) return;
 
         if (MessageBox.Show(
                 $"Annuler la réservation {row.Reference} ?",
@@ -308,6 +271,10 @@ public partial class ReservationsView : UserControl
                 MessageBoxImage.Warning);
         }
     }
+
+    // -------------------------------------------------------
+    // RESERVATION GRID ROW
+    // -------------------------------------------------------
 
     public sealed class ReservationRow
     {
@@ -340,13 +307,12 @@ public partial class ReservationsView : UserControl
                 .Where(p => p.Statut == StatutPaiement.Valide)
                 .Sum(p => p.Montant) ?? 0;
 
-        public decimal Solde => MontantTotal - Paid;
+        public decimal Solde => _source.MontantTotal - Paid;
 
         public string Rooms =>
             string.Join(", ",
-                _source.Lignes?
+                _source.Lignes
                     .Select(l => l.Chambre?.Numero)
-                    .Where(n => n is not null)
-                ?? []);
+                    .Where(n => n is not null));
     }
 }

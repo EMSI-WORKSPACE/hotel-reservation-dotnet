@@ -9,9 +9,9 @@ public sealed class ImportRow(int lineNumber, IReadOnlyDictionary<string, string
     public string Get(params string[] headers)
     {
         foreach (var h in headers)
-            foreach (var (key, value) in values)
-                if (string.Equals(key.Trim(), h, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(value))
-                    return value.Trim();
+        foreach (var (key, value) in values)
+            if (string.Equals(key.Trim(), h, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(value))
+                return value.Trim();
         return "";
     }
 }

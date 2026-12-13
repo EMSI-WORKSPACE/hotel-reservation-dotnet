@@ -37,6 +37,7 @@ public partial class TypeChambreDialog : Window
             ErrorText.Text = "Capacity must be a whole number.";
             return;
         }
+
         if (!InputParser.TryDecimal(PriceBox.Text, out var price))
         {
             ErrorText.Text = "Base price must be a number (e.g. 450 or 450.50).";
