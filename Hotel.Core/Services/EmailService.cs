@@ -7,7 +7,7 @@ using MailKit.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MimeKit;
-using MailKit;
+
 namespace Hotel.Core.Services;
 
 public class EmailService(
@@ -15,7 +15,8 @@ public class EmailService(
     EmailSettings settings,
     ILogger<EmailService> logger) : IEmailService
 {
-    public async Task<EmailNotification> SendAsync(string to, string subject, string htmlBody, int? reservationId = null)
+    public async Task<EmailNotification> SendAsync(string to, string subject, string htmlBody,
+        int? reservationId = null)
     {
         await using var db = await factory.CreateDbContextAsync();
 
@@ -39,21 +40,21 @@ public class EmailService(
     {
         await using var db = await factory.CreateDbContextAsync();
         var r = await db.Reservations.AsNoTracking()
-            .Include(x => x.Client)
-            .FirstOrDefaultAsync(x => x.Id == reservationId)
-            ?? throw new InvalidOperationException("Reservation not found.");
+                    .Include(x => x.Client)
+                    .FirstOrDefaultAsync(x => x.Id == reservationId)
+                ?? throw new InvalidOperationException("Reservation not found.");
 
         var body = $"""
-            <h2>Reservation confirmed</h2>
-            <p>Hello {r.Client.Prenom} {r.Client.Nom},</p>
-            <p>Your reservation <b>{r.Reference}</b> is registered.</p>
-            <ul>
-              <li>Arrival: {r.DateArrivee:dd/MM/yyyy}</li>
-              <li>Departure: {r.DateDepart:dd/MM/yyyy}</li>
-              <li>Guests: {r.NombrePersonnes}</li>
-              <li>Total: {r.MontantTotal:N2} MAD</li>
-            </ul>
-            """;
+                    <h2>Reservation confirmed</h2>
+                    <p>Hello {r.Client.Prenom} {r.Client.Nom},</p>
+                    <p>Your reservation <b>{r.Reference}</b> is registered.</p>
+                    <ul>
+                      <li>Arrival: {r.DateArrivee:dd/MM/yyyy}</li>
+                      <li>Departure: {r.DateDepart:dd/MM/yyyy}</li>
+                      <li>Guests: {r.NombrePersonnes}</li>
+                      <li>Total: {r.MontantTotal:N2} MAD</li>
+                    </ul>
+                    """;
 
         await SendAsync(r.Client.Email, $"Reservation {r.Reference}", body, r.Id);
     }

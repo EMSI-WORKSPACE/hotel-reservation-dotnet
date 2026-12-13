@@ -27,7 +27,7 @@ public class HotelDbContext(DbContextOptions<HotelDbContext> options) : DbContex
     protected override void OnModelCreating(ModelBuilder b)
     {
         // Inheritance: one table with a discriminator column (JPA SINGLE_TABLE)
-     b.Entity<Utilisateur>().Property(u => u.Email).HasMaxLength(150);
+        b.Entity<Utilisateur>().Property(u => u.Email).HasMaxLength(150);
         b.Entity<Chambre>().Property(c => c.Numero).HasMaxLength(20);
         b.Entity<Reservation>().Property(r => r.Reference).HasMaxLength(50);
 

@@ -8,7 +8,7 @@ public interface ITypeChambreService : IService<TypeChambre>
     Task<PagedResult<TypeChambre>> SearchAsync(string? search, string? sortBy, bool descending, int page, int pageSize);
 
     // Validate then insert / update. Throws ArgumentException with a readable message.
-    Task CreateAsync(TypeChambre type);
+    Task<int> CreateAsync(TypeChambre type); // returns the new Id
     Task SaveAsync(TypeChambre type);
 
     Task<int> CountRoomsAsync(int typeId);

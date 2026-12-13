@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Hotel.Admin.Dialogs;
+using Hotel.Admin.Helpers;
 using Hotel.Core.Models;
 using Hotel.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,20 +12,32 @@ namespace Hotel.Admin.Views;
 
 public partial class ChambresView : UserControl
 {
-    private sealed record TypeOption(int? Id, string Name);
+    // ===== Export (all pages, current filters and sort). Headers match the import format. =====
+    private static readonly ExportColumn<Chambre>[] ExportColumns =
+    [
+        new("Number", c => c.Numero),
+        new("Floor", c => c.Etage),
+        new("RoomType", c => c.TypeChambre.Nom),
+        new("Active", c => c.EstActive),
+        new("Capacity", c => c.TypeChambre.Capacite),
+        new("BasePrice", c => c.TypeChambre.PrixBase)
+    ];
+
+    private readonly IImportService _import;
 
     private readonly IChambreService _rooms;
     private readonly ITypeChambreService _types;
-    private string _sortBy = "Numero";
     private bool _descending;
-    private bool _loading;
     private bool _filtersReady;
+    private bool _loading;
+    private string _sortBy = "Numero";
 
-    public ChambresView(IChambreService rooms, ITypeChambreService types)
+    public ChambresView(IChambreService rooms, ITypeChambreService types, IImportService import)
     {
         InitializeComponent();
         _rooms = rooms;
         _types = types;
+        _import = import;
         UpdateButtons();
     }
 
@@ -57,7 +70,8 @@ public partial class ChambresView : UserControl
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Could not load room types: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show("Could not load room types: " + ex.Message, "Error", MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
         finally
         {
@@ -109,7 +123,10 @@ public partial class ChambresView : UserControl
         await LoadAsync();
     }
 
-    private async void Pager_PageChanged(object? sender, EventArgs e) => await LoadAsync();
+    private async void Pager_PageChanged(object? sender, EventArgs e)
+    {
+        await LoadAsync();
+    }
 
     // Sorting is done by the service (database), not by the DataGrid
     private async void Grid_Sorting(object sender, DataGridSortingEventArgs e)
@@ -123,7 +140,10 @@ public partial class ChambresView : UserControl
         await LoadAsync();
     }
 
-    private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateButtons();
+    private void Grid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        UpdateButtons();
+    }
 
     private async void Toggle_Click(object sender, RoutedEventArgs e)
     {
@@ -150,7 +170,10 @@ public partial class ChambresView : UserControl
         if (Selected is not null) await OpenDialogAsync(Selected);
     }
 
-    private async void Add_Click(object sender, RoutedEventArgs e) => await OpenDialogAsync(null);
+    private async void Add_Click(object sender, RoutedEventArgs e)
+    {
+        await OpenDialogAsync(null);
+    }
 
     private async void Edit_Click(object sender, RoutedEventArgs e)
     {
@@ -175,16 +198,20 @@ public partial class ChambresView : UserControl
             {
                 if (!room.EstActive)
                 {
-                    MessageBox.Show($"Room {room.Numero} has reservations and cannot be deleted. It is already inactive.",
+                    MessageBox.Show(
+                        $"Room {room.Numero} has reservations and cannot be deleted. It is already inactive.",
                         "Cannot delete", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
-                if (MessageBox.Show($"Room {room.Numero} has reservations and cannot be deleted.\nDeactivate it instead?",
+
+                if (MessageBox.Show(
+                        $"Room {room.Numero} has reservations and cannot be deleted.\nDeactivate it instead?",
                         "Cannot delete", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                 {
                     await _rooms.SetActiveAsync(room.Id, false);
                     await LoadAsync();
                 }
+
                 return;
             }
 
@@ -203,4 +230,25 @@ public partial class ChambresView : UserControl
             MessageBox.Show("Delete failed: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
+
+    private async void Export_Click(object sender, RoutedEventArgs e)
+    {
+        await ExportHelper.ExportListAsync(this, ExportButton, "rooms", "Rooms",
+            async () => (await _rooms.SearchAsync(Search.Text, SelectedTypeId, SelectedStatus,
+                _sortBy, _descending, 1, int.MaxValue)).Items,
+            ExportColumns);
+    }
+
+    // ===== Import (.xlsx / .csv with the export headers). Rules are in IImportService. =====
+    private async void Import_Click(object sender, RoutedEventArgs e)
+    {
+        if (await ImportHelper.ImportFileAsync(this, ImportButton, "rooms",
+                "Number, Floor, RoomType, Active", rows => _import.ImportChambresAsync(rows)))
+        {
+            await LoadTypeFilterAsync();
+            await LoadAsync();
+        }
+    }
+
+    private sealed record TypeOption(int? Id, string Name);
 }

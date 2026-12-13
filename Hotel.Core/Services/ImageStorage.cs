@@ -21,14 +21,21 @@ public static class ImageStorage
         if (!Path.IsPathRooted(dir))
             throw new InvalidOperationException($"IMAGES_DIR must be an absolute path (current value: \"{dir}\").");
         if (!Directory.Exists(dir))
-            throw new InvalidOperationException($"The images folder does not exist: \"{dir}\". Create it or fix IMAGES_DIR in .env.");
+            throw new InvalidOperationException(
+                $"The images folder does not exist: \"{dir}\". Create it or fix IMAGES_DIR in .env.");
         return dir;
     }
 
     // Absolute path of a stored image (null if the folder is not configured).
     public static string? TryGetFullPath(string chemin)
     {
-        try { return Path.Combine(GetRootFolder(), Path.GetFileName(chemin)); }
-        catch (InvalidOperationException) { return null; }
+        try
+        {
+            return Path.Combine(GetRootFolder(), Path.GetFileName(chemin));
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
     }
 }

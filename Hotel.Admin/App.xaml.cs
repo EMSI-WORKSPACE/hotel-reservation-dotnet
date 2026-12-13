@@ -18,15 +18,40 @@ public partial class App : Application
 
         var sc = new ServiceCollection();
         sc.AddHotelData(DbConfig.ConnectionString());
-        sc.AddTransient<LoginWindow>();
-        sc.AddTransient<MainWindow>();
+
 
         // Room types / rooms / images (Smail)
-        sc.AddTransient<TypeChambresView>();
-        sc.AddTransient<TypeChambreDialog>();
+
         sc.AddTransient<ChambresView>();
         sc.AddTransient<ChambreDialog>();
-        sc.AddTransient<ImagesChambreDialog>();
+
+        sc.AddTransient<ClientDialog>();
+        sc.AddTransient<ClientsView>();
+
+
+        sc.AddTransient<EmployesView>();
+        sc.AddTransient<EmployeDialog>();
+
+        sc.AddTransient<LoginWindow>();
+
+        sc.AddTransient<MainWindow>();
+
+        sc.AddTransient<ReservationCreateDialog>();
+        sc.AddTransient<ReservationsView>();
+
+
+        sc.AddTransient<TypeChambresView>();
+        sc.AddTransient<TypeChambreDialog>();
+
+        sc.AddTransient<TarifsView>();
+        sc.AddTransient<TarifDialog>();
+
+
+        sc.AddTransient<ReservationQrDialog>();
+
+        sc.AddTransient<DashboardView>();
+
+
         Services = sc.BuildServiceProvider();
 
         try

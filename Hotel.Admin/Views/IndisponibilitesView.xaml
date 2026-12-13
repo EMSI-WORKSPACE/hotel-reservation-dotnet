@@ -1,0 +1,47 @@
+<UserControl x:Class="Hotel.Admin.Views.IndisponibilitesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Hotel.Admin.Controls"
+             Loaded="UserControl_Loaded">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Room unavailability" Style="{StaticResource PageTitle}" />
+        <TextBlock DockPanel.Dock="Top" Margin="0,-10,0,12" Style="{StaticResource MutedText}"
+                   Text="The room cannot be booked from the start date; it is available again on the end date." />
+
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <controls:SearchBar x:Name="Search" Width="240" Placeholder="Search reason or room..."
+                                    SearchChanged="Search_SearchChanged" />
+                <ComboBox x:Name="RoomFilter" Width="150" Margin="8,0,0,0" DisplayMemberPath="Name"
+                          SelectionChanged="Filter_SelectionChanged" />
+                <CheckBox x:Name="UpcomingBox" Content="Current and upcoming only" IsChecked="True"
+                          VerticalAlignment="Center" Margin="12,0,0,0" Click="UpcomingBox_Click" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="ExportButton" Content="Export" Style="{StaticResource SecondaryButton}"
+                        Margin="0,0,8,0" Click="Export_Click" />
+                <Button x:Name="AddButton" Content="+ Add" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"
+                        Click="Add_Click" />
+                <Button x:Name="EditButton" Content="Edit" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
+                        Click="Edit_Click" />
+                <Button x:Name="DeleteButton" Content="Delete" Style="{StaticResource DangerButton}"
+                        Click="Delete_Click" />
+            </StackPanel>
+        </DockPanel>
+
+        <controls:PaginationBar x:Name="Pager" DockPanel.Dock="Bottom" Margin="0,12,0,0"
+                                PageChanged="Pager_PageChanged" />
+
+        <DataGrid x:Name="Grid" Sorting="Grid_Sorting" MouseDoubleClick="Grid_MouseDoubleClick"
+                  SelectionChanged="Grid_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Room" Binding="{Binding Chambre.Numero}" SortMemberPath="Chambre" Width="*" />
+                <DataGridTextColumn Header="From" Binding="{Binding DateDebut, StringFormat=dd/MM/yyyy}"
+                                    SortMemberPath="DateDebut" Width="*" />
+                <DataGridTextColumn Header="Available again" Binding="{Binding DateFin, StringFormat=dd/MM/yyyy}"
+                                    SortMemberPath="DateFin" Width="*" />
+                <DataGridTextColumn Header="Reason" Binding="{Binding Motif}" SortMemberPath="Motif" Width="3*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

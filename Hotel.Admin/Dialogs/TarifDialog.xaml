@@ -1,0 +1,43 @@
+<Window x:Class="Hotel.Admin.Dialogs.TarifDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tariff" Width="440" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        Loaded="Window_Loaded">
+    <StackPanel Margin="24">
+        <TextBlock x:Name="TitleText" Text="New tariff" Style="{StaticResource PageTitle}" />
+
+        <TextBlock Text="Room type *" />
+        <ComboBox x:Name="TypeBox" Margin="0,4,0,12" DisplayMemberPath="Nom" SelectedValuePath="Id" />
+
+        <TextBlock Text="Label * (e.g. Summer 2027)" />
+        <TextBox x:Name="LabelBox" Margin="0,4,0,12" />
+
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="From (included) *" />
+                <DatePicker x:Name="StartPicker" Margin="0,4,0,0" SelectedDateFormat="Short" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="To (included) *" />
+                <DatePicker x:Name="EndPicker" Margin="0,4,0,0" SelectedDateFormat="Short" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="Price per night *" />
+        <TextBox x:Name="PriceBox" Margin="0,4,0,12" />
+
+        <TextBlock x:Name="ErrorText" Style="{StaticResource ErrorText}" Margin="0,0,0,12" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" IsCancel="True" />
+            <Button x:Name="SaveButton" Content="Save" Style="{StaticResource PrimaryButton}" IsDefault="True"
+                    IsEnabled="False" Click="Save_Click" />
+        </StackPanel>
+    </StackPanel>
+</Window>

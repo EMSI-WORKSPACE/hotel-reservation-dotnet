@@ -39,7 +39,7 @@ public class Reservation : IValidatableObject
     public int ClientId { get; set; }
     public Client Client { get; set; } = null!;
 
-    public int? EmployeId { get; set; }          // 0..1
+    public int? EmployeId { get; set; } // 0..1
     public Employe? Employe { get; set; }
 
     public List<LigneReservation> Lignes { get; set; } = [];
@@ -119,4 +119,9 @@ public class Reservation : IValidatableObject
                 [nameof(NombrePersonnes)]);
         }
     }
+
+    /*public decimal ResteAPayer()
+    {
+        return MontantTotal - Paiements.Where(p => p.Statut == StatutPaiement.Valide).Sum(p => p.Montant);
+    }*/
 }

@@ -11,7 +11,7 @@ public class TypeChambreService(IDbContextFactory<HotelDbContext> factory)
         string? search, string? sortBy, bool descending, int page, int pageSize)
     {
         await using var db = await Factory.CreateDbContextAsync();
-        IQueryable<TypeChambre> query = db.TypesChambre.AsNoTracking();
+        var query = db.TypesChambre.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -32,18 +32,20 @@ public class TypeChambreService(IDbContextFactory<HotelDbContext> factory)
         return await query.ToPagedResultAsync(page, pageSize);
     }
 
-    public async Task CreateAsync(TypeChambre type)
+    public async Task<int> CreateAsync(TypeChambre type)
     {
         Validate(type);
         await using var db = await Factory.CreateDbContextAsync();
-        db.TypesChambre.Add(new TypeChambre
+        var created = new TypeChambre
         {
             Nom = type.Nom.Trim(),
             Description = type.Description?.Trim() ?? "",
             Capacite = type.Capacite,
             PrixBase = type.PrixBase
-        });
+        };
+        db.TypesChambre.Add(created);
         await db.SaveChangesAsync();
+        return created.Id;
     }
 
     public async Task SaveAsync(TypeChambre type)

@@ -11,15 +11,10 @@ namespace Hotel.Admin.Dialogs;
 // Manages the images of one room type (ImageChambre belongs to TypeChambre).
 public partial class ImagesChambreDialog : Window
 {
-    public sealed record ImageItem(int Id, bool IsMain, BitmapImage? Thumbnail)
-    {
-        public bool IsMissing => Thumbnail is null;
-    }
-
     private readonly IImageChambreService _images;
-    private TypeChambre _type = null!;
-    private bool _storageOk;
     private bool _busy;
+    private bool _storageOk;
+    private TypeChambre _type = null!;
 
     public ImagesChambreDialog(IImageChambreService images)
     {
@@ -27,14 +22,14 @@ public partial class ImagesChambreDialog : Window
         _images = images;
     }
 
+    private ImageItem? Selected => ImageList.SelectedItem as ImageItem;
+
     // Call before ShowDialog.
     public void Init(TypeChambre type)
     {
         _type = type;
         TitleText.Text = $"Images - {type.Nom}";
     }
-
-    private ImageItem? Selected => ImageList.SelectedItem as ImageItem;
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
@@ -47,6 +42,7 @@ public partial class ImagesChambreDialog : Window
         {
             ErrorText.Text = ex.Message;
         }
+
         await LoadAsync();
     }
 
@@ -103,7 +99,10 @@ public partial class ImagesChambreDialog : Window
         DeleteButton.IsEnabled = !busy && Selected is not null;
     }
 
-    private void ImageList_SelectionChanged(object sender, SelectionChangedEventArgs e) => SetBusy(_busy);
+    private void ImageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        SetBusy(_busy);
+    }
 
     private async void Add_Click(object sender, RoutedEventArgs e)
     {
@@ -119,10 +118,15 @@ public partial class ImagesChambreDialog : Window
         var errors = new List<string>();
         SetBusy(true);
         foreach (var file in picker.FileNames)
-        {
-            try { await _images.AddImageAsync(_type.Id, file); }
-            catch (Exception ex) { errors.Add($"{Path.GetFileName(file)}: {ex.Message}"); }
-        }
+            try
+            {
+                await _images.AddImageAsync(_type.Id, file);
+            }
+            catch (Exception ex)
+            {
+                errors.Add($"{Path.GetFileName(file)}: {ex.Message}");
+            }
+
         await LoadAsync();
         if (errors.Count > 0) ErrorText.Text = string.Join("\n", errors);
     }
@@ -140,6 +144,7 @@ public partial class ImagesChambreDialog : Window
         {
             ErrorText.Text = "Could not set the main image: " + ex.Message;
         }
+
         await LoadAsync();
     }
 
@@ -160,8 +165,17 @@ public partial class ImagesChambreDialog : Window
         {
             ErrorText.Text = "Delete failed: " + ex.Message;
         }
+
         await LoadAsync();
     }
 
-    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+    private void Close_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    public sealed record ImageItem(int Id, bool IsMain, BitmapImage? Thumbnail)
+    {
+        public bool IsMissing => Thumbnail is null;
+    }
 }

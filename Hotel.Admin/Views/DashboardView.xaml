@@ -1,0 +1,230 @@
+<UserControl x:Class="Hotel.Admin.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F4F6FA"
+             Loaded="DashboardView_Loaded">
+    <UserControl.Resources>
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E8EDF3" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+        <Style x:Key="KpiLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#7B8798" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style x:Key="KpiValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#172B4D" />
+            <Setter Property="FontSize" Value="27" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0,8,0,3" />
+        </Style>
+        <Style x:Key="PanelTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#172B4D" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="28">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,22">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Dashboard" FontSize="27" FontWeight="Bold" Foreground="#172B4D" />
+                    <TextBlock Text="Your hotel's performance at a glance"
+                               Foreground="#7B8798" Margin="0,5,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="LastUpdatedText" Foreground="#7B8798"
+                               VerticalAlignment="Center" Margin="0,0,14,0" />
+                    <Button Content="↻  Refresh" Click="Refresh_Click"
+                            Padding="16,9" Background="#1F4E78" Foreground="White"
+                            BorderThickness="0" FontWeight="SemiBold" Cursor="Hand" />
+                </StackPanel>
+            </Grid>
+
+            <!-- KPI cards -->
+            <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,18">
+                <Border Style="{StaticResource Panel}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="TOTAL RESERVATIONS" Style="{StaticResource KpiLabel}" />
+                        <TextBlock x:Name="TotalReservationsText" Text="—" Style="{StaticResource KpiValue}" />
+                        <TextBlock Text="All booking records" Foreground="#9AA5B3" FontSize="11" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Panel}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="REVENUE THIS MONTH" Style="{StaticResource KpiLabel}" />
+                        <TextBlock x:Name="RevenueText" Text="—" Style="{StaticResource KpiValue}" />
+                        <TextBlock Text="Validated payments · MAD" Foreground="#9AA5B3" FontSize="11" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Panel}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="ACTIVE CLIENTS" Style="{StaticResource KpiLabel}" />
+                        <TextBlock x:Name="ActiveClientsText" Text="—" Style="{StaticResource KpiValue}" />
+                        <TextBlock Text="Registered active guests" Foreground="#9AA5B3" FontSize="11" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="ROOM OCCUPANCY" Style="{StaticResource KpiLabel}" />
+                        <TextBlock x:Name="OccupancyText" Text="—" Style="{StaticResource KpiValue}" />
+                        <TextBlock x:Name="OccupancyHintText" Text="Occupied rooms today" Foreground="#9AA5B3"
+                                   FontSize="11" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Main charts -->
+            <Grid Grid.Row="2" Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.7*" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource Panel}" Margin="0,0,12,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="220" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Revenue overview" Style="{StaticResource PanelTitle}" />
+                            <TextBlock Text="Validated payments over the last 6 months"
+                                       Foreground="#9AA5B3" FontSize="11" Margin="0,4,0,12" />
+                        </StackPanel>
+                        <Canvas x:Name="RevenueChart" Grid.Row="1" ClipToBounds="True" />
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Panel}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Reservation status" Style="{StaticResource PanelTitle}" />
+                            <TextBlock Text="Current distribution" Foreground="#9AA5B3"
+                                       FontSize="11" Margin="0,4,0,12" />
+                        </StackPanel>
+                        <StackPanel x:Name="StatusChart" Grid.Row="1" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Secondary charts -->
+            <Grid Grid.Row="3" Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.15*" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource Panel}" Margin="0,0,12,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="190" />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Bookings by month" Style="{StaticResource PanelTitle}" />
+                            <TextBlock Text="New reservations created over the last 6 months"
+                                       Foreground="#9AA5B3" FontSize="11" Margin="0,4,0,12" />
+                        </StackPanel>
+                        <Canvas x:Name="BookingsChart" Grid.Row="1" ClipToBounds="True" />
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="Room availability" Style="{StaticResource PanelTitle}" />
+                        <TextBlock Text="Today's room inventory" Foreground="#9AA5B3"
+                                   FontSize="11" Margin="0,4,0,16" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Occupied" Foreground="#596579" />
+                            <TextBlock x:Name="OccupiedRoomsText" Grid.Column="1" FontWeight="SemiBold" />
+                        </Grid>
+                        <ProgressBar x:Name="OccupiedProgress" Height="9" Maximum="100"
+                                     Foreground="#2563EB" Background="#EAF0F8" BorderThickness="0" />
+                        <Grid Margin="0,18,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Available" Foreground="#596579" />
+                            <TextBlock x:Name="AvailableRoomsText" Grid.Column="1" FontWeight="SemiBold" />
+                        </Grid>
+                        <ProgressBar x:Name="AvailableProgress" Height="9" Maximum="100"
+                                     Foreground="#16A36A" Background="#EAF0F8" BorderThickness="0" />
+                        <Grid Margin="0,18,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Inactive" Foreground="#596579" />
+                            <TextBlock x:Name="InactiveRoomsText" Grid.Column="1" FontWeight="SemiBold" />
+                        </Grid>
+                        <ProgressBar x:Name="InactiveProgress" Height="9" Maximum="100"
+                                     Foreground="#E99A2D" Background="#EAF0F8" BorderThickness="0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Recent reservations -->
+            <Border Grid.Row="4" Style="{StaticResource Panel}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,14">
+                        <TextBlock Text="Recent reservations" Style="{StaticResource PanelTitle}" />
+                        <TextBlock x:Name="RecentCountText" HorizontalAlignment="Right"
+                                   Foreground="#9AA5B3" FontSize="11" VerticalAlignment="Center" />
+                    </Grid>
+                    <DataGrid x:Name="RecentReservationsGrid" Grid.Row="1"
+                              AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserAddRows="False" HeadersVisibility="Column"
+                              RowHeight="38" MaxHeight="250"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="0" Background="White"
+                              AlternatingRowBackground="#F8FAFC">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="REFERENCE" Binding="{Binding Reference}" Width="1.4*" />
+                            <DataGridTextColumn Header="CLIENT" Binding="{Binding Client}" Width="1.3*" />
+                            <DataGridTextColumn Header="ARRIVAL" Binding="{Binding Arrival}" Width="*" />
+                            <DataGridTextColumn Header="DEPARTURE" Binding="{Binding Departure}" Width="*" />
+                            <DataGridTextColumn Header="AMOUNT" Binding="{Binding Amount}" Width="*" />
+                            <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <Border x:Name="LoadingOverlay" Grid.RowSpan="5" Background="#CCF4F6FA"
+                    Visibility="Collapsed">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="Loading dashboard..." FontSize="16" FontWeight="SemiBold"
+                               Foreground="#1F4E78" HorizontalAlignment="Center" />
+                    <ProgressBar IsIndeterminate="True" Width="190" Height="5" Margin="0,14,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

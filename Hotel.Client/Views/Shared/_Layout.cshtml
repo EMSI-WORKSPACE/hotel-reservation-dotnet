@@ -31,6 +31,7 @@
         <nav class="palais-header-inner">
             <div class="palais-nav-left">
                 <a asp-controller="Home" asp-action="Index" asp-route-tab="chambres" asp-fragment="hebergement">CHAMBRES</a>
+
             </div>
 
             <a class="palais-logo" asp-controller="Home" asp-action="Index">
@@ -59,6 +60,7 @@
     <main class="palais-main">
         @RenderBody()
     </main>
+
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
@@ -95,5 +97,6 @@
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html> 

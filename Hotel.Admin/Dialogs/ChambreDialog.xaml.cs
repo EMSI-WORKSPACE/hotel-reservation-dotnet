@@ -40,6 +40,7 @@ public partial class ChambreDialog : Window
                 ErrorText.Text = "No room type exists yet. Create a room type first.";
                 return;
             }
+
             if (_room is not null) TypeBox.SelectedValue = _room.TypeChambreId;
             SaveButton.IsEnabled = true;
         }
