@@ -8,6 +8,7 @@ public class Reservation
     public string Reference { get; set; } = "";
     public DateTime DateCreation { get; set; } = DateTime.Now;
     public DateTime DateArrivee { get; set; }
+    
     public DateTime DateDepart { get; set; }
     public int NombrePersonnes { get; set; }
     public StatutReservation Statut { get; set; } = StatutReservation.EnAttente;

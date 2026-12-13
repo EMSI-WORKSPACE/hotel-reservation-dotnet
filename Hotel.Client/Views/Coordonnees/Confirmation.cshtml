@@ -6,39 +6,25 @@
 @{
     ViewData["Title"] = "Confirmation - Palais Aymara";
 
-    var nuits = Model.NombreNuits > 0
-        ? Model.NombreNuits
-        : Math.Max(1, (Model.DateDepart.Date - Model.DateArrivee.Date).Days);
-
+    var nuits = Math.Max(1, (Model.DateDepart.Date - Model.DateArrivee.Date).Days);
     var nuitsTxt = nuits + (nuits > 1 ? " nuits" : " nuit");
 
-    var prixParNuit = Model.Lignes?.FirstOrDefault()?.PrixParNuit
-        ?? (nuits > 0 ? Math.Round(Model.MontantTotal / nuits, 2) : 0m);
+    var ligne = Model.Lignes.FirstOrDefault();
+    var chambre = ligne?.Chambre;
+    var prixParNuit = ligne?.PrixParNuit ?? Math.Round(Model.MontantTotal / nuits, 2);
 
-    var aVoyageursDetail = Model.Adultes > 0 || Model.Enfants > 0;
-    var adultesTxt = Model.Adultes + " adulte" + (Model.Adultes > 1 ? "s" : "");
-    var enfantsTxt = Model.Enfants + " enfant" + (Model.Enfants > 1 ? "s" : "");
-    var personnesTotal = Model.NombrePersonnes > 0 ? Model.NombrePersonnes : Math.Max(1, Model.Adultes + Model.Enfants);
-    var personnesTxt = personnesTotal + (personnesTotal > 1 ? " personnes" : " personne");
+    var personnesTxt = Model.NombrePersonnes + (Model.NombrePersonnes > 1 ? " personnes" : " personne");
 
-    var titreHebergement = !string.IsNullOrWhiteSpace(Model.TitreHebergement)
-        ? Model.TitreHebergement
-        : (Model.Lignes?.FirstOrDefault()?.Chambre?.TypeChambre?.Nom ?? "Chambre");
+    var titreHebergement = chambre?.TypeChambre?.Nom ?? "Chambre";
+    var sousTitreHebergement = chambre != null
+        ? $"Chambre {chambre.Numero} — Étage {chambre.Etage}"
+        : "Hébergement sélectionné";
 
-    var sousTitreHebergement = !string.IsNullOrWhiteSpace(Model.SousTitreHebergement)
-        ? Model.SousTitreHebergement
-        : (Model.Lignes?.FirstOrDefault()?.Chambre != null
-            ? $"Chambre {Model.Lignes.First().Chambre.Numero} — Étage {Model.Lignes.First().Chambre.Etage}"
-            : "Hébergement sélectionné");
-
-    var imagePrincipale = !string.IsNullOrWhiteSpace(Model.ImagePrincipale)
-        ? Model.ImagePrincipale
-        : (Model.Lignes?.FirstOrDefault()?.Chambre?.TypeChambre?.Images?
-            .OrderByDescending(i => i.EstPrincipale)
-            .FirstOrDefault()?.Chemin ?? "/chambreaccueil.png");
-
-    var telephoneComplet = string.Join(" ", new[] { Model.IndicatifPays, Model.Telephone }
-        .Where(s => !string.IsNullOrWhiteSpace(s)));
+    var chemin = chambre?.TypeChambre?.Images?
+        .OrderByDescending(i => i.EstPrincipale)
+        .FirstOrDefault()?.Chemin;
+    var imagePrincipale = string.IsNullOrWhiteSpace(chemin) ? "/images/chambre1.jpeg"
+        : chemin.StartsWith("/") ? chemin : $"/images/{chemin}";
 }
 
 <style>
@@ -544,7 +530,7 @@
             <h1 class="cf-title cf-serif">Votre séjour est enregistré</h1>
             <div class="cf-ref-line">Votre référence <strong>@Model.Reference</strong></div>
             <p class="cf-intro">
-                Un e-mail de confirmation vous a été envoyé avec tous les détails de votre séjour.<br />
+                Votre réservation a bien été enregistrée.<br />
                 <span>Nous avons hâte de vous accueillir au Palais Aymara.</span>
             </p>
         </div>
@@ -562,12 +548,11 @@
                 <div class="cf-left">
                     <h3 class="cf-h3 cf-serif">Coordonnées du client</h3>
                     <div class="cf-grid">
-                        <div><div class="cf-label">Préfixe</div><div class="cf-val">@Model.Prefixe</div></div>
-                        <div><div class="cf-label">Prénom</div><div class="cf-val">@Model.Prenom</div></div>
-                        <div><div class="cf-label">Nom</div><div class="cf-val">@Model.Nom</div></div>
-                        <div><div class="cf-label">E-mail</div><div class="cf-val">@Model.Email</div></div>
-                        <div><div class="cf-label">Téléphone</div><div class="cf-val">@telephoneComplet</div></div>
-                        <div><div class="cf-label">Pays</div><div class="cf-val">@Model.Pays</div></div>
+                        <div><div class="cf-label">Prénom</div><div class="cf-val">@Model.Client.Prenom</div></div>
+                        <div><div class="cf-label">Nom</div><div class="cf-val">@Model.Client.Nom</div></div>
+                        <div><div class="cf-label">E-mail</div><div class="cf-val">@Model.Client.Email</div></div>
+                        <div><div class="cf-label">Téléphone</div><div class="cf-val">@Model.Client.Telephone</div></div>
+                        <div><div class="cf-label">Pays</div><div class="cf-val">@Model.Client.Nationalite</div></div>
                     </div>
 
                     <hr class="cf-sep" />
@@ -587,7 +572,7 @@
                         </div>
                         <div>
                             <div class="cf-label">Voyageurs</div>
-                            <div class="cf-val">@(aVoyageursDetail ? $"{adultesTxt} · {enfantsTxt}" : personnesTxt)</div>
+                            <div class="cf-val">@personnesTxt</div>
                         </div>
                         <div>
                             <div class="cf-label">Durée du séjour</div>
@@ -630,7 +615,7 @@
 
             <div class="cf-info">
                 <div><strong>À votre arrivée</strong>Check-in dès 15 h, check-out avant 12 h. Présentez votre bon de réservation et une pièce d'identité.</div>
-                <div><strong>Annulation</strong>Les conditions d'annulation du tarif réservé sont détaillées dans votre e-mail de confirmation.</div>
+                <div><strong>Annulation</strong>Pour les conditions d'annulation, contactez la réception.</div>
             </div>
         </div>
     </div>
