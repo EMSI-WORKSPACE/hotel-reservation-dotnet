@@ -4,7 +4,7 @@ using Hotel.Core.Models;
 using Hotel.Core.Services;
 
 namespace Hotel.Admin.Dialogs;
-
+using Client = Hotel.Core.Models.Client;
 public partial class ReservationCreateDialog : Window
 {
     private readonly IReservationService _reservationService;
