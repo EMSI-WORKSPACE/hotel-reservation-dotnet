@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IIndisponibiliteService, IndisponibiliteService>();
         services.AddScoped<IImportService, ImportService>();
         services.AddScoped<IAlerteService, AlerteService>();
+        services.AddScoped<IDashboardService, DashboardService>();
 
         services.AddScoped<IEmployeService, EmployeService>();
 

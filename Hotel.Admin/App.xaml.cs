@@ -54,6 +54,7 @@ public partial class App : Application
 
         sc.AddTransient<DashboardView>();
         sc.AddTransient<AlertesView>();
+        sc.AddTransient<StatisticsView>();
 
 
         Services = sc.BuildServiceProvider();
