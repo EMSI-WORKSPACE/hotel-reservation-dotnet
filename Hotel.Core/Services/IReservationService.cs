@@ -24,9 +24,19 @@ public interface IReservationService
     Task<List<Chambre>> GetAvailableRoomsAsync(
         DateTime arrival,
         DateTime departure,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        int? excludeReservationId = null);
 
     Task<Reservation> CreateAsync(
+        int clientId,
+        IEnumerable<int> roomIds,
+        DateTime arrival,
+        DateTime departure,
+        int guests,
+        CancellationToken cancellationToken = default);
+
+    Task UpdateAsync(
+        int reservationId,
         int clientId,
         IEnumerable<int> roomIds,
         DateTime arrival,

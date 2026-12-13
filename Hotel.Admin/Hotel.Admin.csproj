@@ -9,19 +9,23 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Hotel.Core\Hotel.Core.csproj"/>
+        <ProjectReference Include="..\Hotel.Core\Hotel.Core.csproj" />
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="ClosedXML" Version="0.105.1"/>
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.*"/>
-        <PackageReference Include="QRCoder" Version="1.9.0"/>
+        <PackageReference Include="ClosedXML" Version="0.105.1" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+          <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.*" />
+        <PackageReference Include="QRCoder" Version="1.9.0" />
     </ItemGroup>
 
     <ItemGroup>
-        <Folder Include="Controls\"/>
-        <Folder Include="Resources\Images\"/>
-        <Folder Include="Windows\"/>
+        <Folder Include="Controls\" />
+        <Folder Include="Resources\Images\" />
+        <Folder Include="Windows\" />
     </ItemGroup>
 
     <ItemGroup>

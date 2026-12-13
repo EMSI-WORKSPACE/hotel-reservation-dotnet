@@ -10,12 +10,21 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         string connectionString)
     {
-        services.AddDbContextFactory<HotelDbContext>(options => options.UseMySQL(connectionString));
+        // Logging
+        services.AddLogging();
 
+        // Temporary local OTP storage for password reset
+        services.AddMemoryCache();
+
+        // Database
+        services.AddDbContextFactory<HotelDbContext>(
+            options => options.UseMySQL(connectionString));
+
+        // Generic services
         services.AddScoped(typeof(IService<>), typeof(Service<>));
 
+        // Business services
         services.AddScoped<IReservationService, ReservationService>();
-
         services.AddScoped<IChambreService, ChambreService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITypeChambreService, TypeChambreService>();
@@ -27,7 +36,26 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAlerteService, AlerteService>();
         services.AddScoped<IDashboardService, DashboardService>();
 
+
         services.AddScoped<IEmployeService, EmployeService>();
+        services.AddScoped<IPaiementService, PaiementService>();
+
+        // Email configuration
+        services.AddSingleton(_ => EmailSettings.FromEnv());
+
+        // General email service
+        services.AddScoped<EmailService>();
+
+        services.AddScoped<IEmailService>(
+            sp => sp.GetRequiredService<EmailService>());
+
+        services.AddScoped<IHotelEmailService>(
+            sp => sp.GetRequiredService<EmailService>());
+
+        // Voucher services
+        services.AddScoped<IVoucherService, VoucherService>();
+        services.AddScoped<IVoucherEmailSender, VoucherEmailSender>();
+        services.AddScoped<IVoucherNotifier, VoucherNotifier>();
 
         return services;
     }

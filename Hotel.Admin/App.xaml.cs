@@ -36,22 +36,33 @@ public partial class App : Application
         sc.AddTransient<EmployeDialog>();
 
         sc.AddTransient<LoginWindow>();
-
+        sc.AddTransient<ResetPasswordWindow>();
+        
         sc.AddTransient<MainWindow>();
+        
+        sc.AddTransient<PaiementsView>();
+        sc.AddScoped<IPaiementService, PaiementService>();
+        sc.AddTransient<PaymentDialog>();
+        /*
+        sc.AddTransient<TarifDialog>();
+        */
 
+        sc.AddTransient<IVoucherService, VoucherService>();
+        sc.AddTransient<VoucherDialog>();
+
+        
         sc.AddTransient<ReservationCreateDialog>();
         sc.AddTransient<ReservationsView>();
-
-
-        sc.AddTransient<TypeChambresView>();
-        sc.AddTransient<TypeChambreDialog>();
-
-        sc.AddTransient<TarifsView>();
-        sc.AddTransient<TarifDialog>();
-
-
         sc.AddTransient<ReservationQrDialog>();
 
+        
+        sc.AddTransient<TarifsView>();
+        sc.AddTransient<TarifDialog>();
+        
+        
+        sc.AddTransient<TypeChambresView>();
+        sc.AddTransient<TypeChambreDialog>();
+        
         sc.AddTransient<DashboardView>();
         sc.AddTransient<AlertesView>();
         sc.AddTransient<StatisticsView>();

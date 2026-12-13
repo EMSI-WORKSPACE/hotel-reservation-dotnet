@@ -13,6 +13,7 @@ public enum StatutReservation
     EnCours,
     Terminee,
     Annulee
+    
 }
 
 public enum ModePaiement

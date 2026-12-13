@@ -8,18 +8,18 @@ namespace Hotel.Core.Services;
 public sealed class ReservationService : IReservationService
 {
     private readonly IDbContextFactory<HotelDbContext> _contextFactory;
+    private readonly IHotelEmailService? _emailService;
 
     public ReservationService(
-        IDbContextFactory<HotelDbContext> contextFactory)
+        IDbContextFactory<HotelDbContext> contextFactory,
+        IHotelEmailService? emailService = null)
     {
         _contextFactory = contextFactory
-                          ?? throw new ArgumentNullException(nameof(contextFactory));
+            ?? throw new ArgumentNullException(nameof(contextFactory));
+        _emailService = emailService;
     }
 
-
-    // -------------------------------------------------------
     // GET RESERVATIONS
-    // -------------------------------------------------------
 
     public async Task<List<Reservation>> GetReservationsAsync(
         string? search = null,
@@ -34,11 +34,12 @@ public sealed class ReservationService : IReservationService
             .Include(r => r.Client)
             .Include(r => r.Employe)
             .Include(r => r.Lignes)
-            .ThenInclude(l => l.Chambre)
-            .ThenInclude(c => c.TypeChambre)
+                .ThenInclude(l => l.Chambre)
+                    .ThenInclude(c => c.TypeChambre)
             .Include(r => r.Paiements);
 
-        if (status.HasValue) query = query.Where(r => r.Statut == status.Value);
+        if (status.HasValue)
+            query = query.Where(r => r.Statut == status.Value);
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -58,9 +59,7 @@ public sealed class ReservationService : IReservationService
             .ToListAsync(cancellationToken);
     }
 
-    // -------------------------------------------------------
     // GET RESERVATION DETAILS
-    // -------------------------------------------------------
 
     public async Task<Reservation?> GetWithDetailsAsync(
         int id,
@@ -74,17 +73,13 @@ public sealed class ReservationService : IReservationService
             .Include(r => r.Client)
             .Include(r => r.Employe)
             .Include(r => r.Lignes)
-            .ThenInclude(l => l.Chambre)
-            .ThenInclude(c => c.TypeChambre)
+                .ThenInclude(l => l.Chambre)
+                    .ThenInclude(c => c.TypeChambre)
             .Include(r => r.Paiements)
-            .FirstOrDefaultAsync(
-                r => r.Id == id,
-                cancellationToken);
+            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
     }
 
-    // -------------------------------------------------------
     // GET RESERVATIONS BY CLIENT
-    // -------------------------------------------------------
 
     public async Task<List<Reservation>> GetByClientAsync(
         int clientId,
@@ -98,16 +93,14 @@ public sealed class ReservationService : IReservationService
             .Where(r => r.ClientId == clientId)
             .Include(r => r.Client)
             .Include(r => r.Lignes)
-            .ThenInclude(l => l.Chambre)
-            .ThenInclude(c => c.TypeChambre)
+                .ThenInclude(l => l.Chambre)
+                    .ThenInclude(c => c.TypeChambre)
             .Include(r => r.Paiements)
             .OrderByDescending(r => r.DateCreation)
             .ToListAsync(cancellationToken);
     }
 
-    // -------------------------------------------------------
     // GET ACTIVE CLIENTS
-    // -------------------------------------------------------
 
     public async Task<List<Hotel.Core.Models.Client>> GetClientsAsync(
         CancellationToken cancellationToken = default)
@@ -123,14 +116,13 @@ public sealed class ReservationService : IReservationService
             .ToListAsync(cancellationToken);
     }
 
-    // -------------------------------------------------------
     // GET AVAILABLE ROOMS
-    // -------------------------------------------------------
 
     public async Task<List<Chambre>> GetAvailableRoomsAsync(
         DateTime arrival,
         DateTime departure,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        int? excludeReservationId = null)
     {
         ValidateDates(arrival, departure);
 
@@ -140,13 +132,12 @@ public sealed class ReservationService : IReservationService
         return await GetAvailableRoomsQuery(
                 db,
                 arrival,
-                departure)
+                departure,
+                excludeReservationId)
             .ToListAsync(cancellationToken);
     }
 
-    // -------------------------------------------------------
     // CREATE RESERVATION
-    // -------------------------------------------------------
 
     public async Task<Reservation> CreateAsync(
         int clientId,
@@ -156,19 +147,9 @@ public sealed class ReservationService : IReservationService
         int guests,
         CancellationToken cancellationToken = default)
     {
-        ValidateDates(arrival, departure);
+        ValidateReservationInput(arrival, departure, guests);
 
-        if (arrival.Date < DateTime.Today)
-            throw new InvalidOperationException(
-                "La date d'arrivée ne peut pas être dans le passé.");
-
-        if (guests < 1)
-            throw new InvalidOperationException(
-                "Le nombre de personnes doit être supérieur à zéro.");
-
-        var selectedRoomIds = roomIds
-            .Distinct()
-            .ToList();
+        var selectedRoomIds = roomIds.Distinct().ToList();
 
         if (selectedRoomIds.Count == 0)
             throw new InvalidOperationException(
@@ -185,7 +166,6 @@ public sealed class ReservationService : IReservationService
             throw new InvalidOperationException(
                 "Client introuvable ou inactif.");
 
-        // Recheck availability immediately before creation.
         var availableRooms = await GetAvailableRoomsQuery(
                 db,
                 arrival,
@@ -195,13 +175,9 @@ public sealed class ReservationService : IReservationService
 
         if (availableRooms.Count != selectedRoomIds.Count)
             throw new InvalidOperationException(
-                "Une ou plusieurs chambres ne sont plus disponibles. Actualisez la liste.");
+                "Une ou plusieurs chambres ne sont plus disponibles.");
 
-        var totalCapacity = availableRooms.Sum(r => r.TypeChambre.Capacite);
-
-        if (totalCapacity < guests)
-            throw new InvalidOperationException(
-                "La capacité totale des chambres sélectionnées est insuffisante.");
+        ValidateCapacity(availableRooms, guests);
 
         var reservation = new Reservation
         {
@@ -234,9 +210,110 @@ public sealed class ReservationService : IReservationService
         return reservation;
     }
 
-    // -------------------------------------------------------
+    // UPDATE RESERVATION
+
+    public async Task UpdateAsync(
+        int reservationId,
+        int clientId,
+        IEnumerable<int> roomIds,
+        DateTime arrival,
+        DateTime departure,
+        int guests,
+        CancellationToken cancellationToken = default)
+    {
+        ValidateReservationInput(arrival, departure, guests);
+
+        var selectedRoomIds = roomIds.Distinct().ToList();
+
+        if (selectedRoomIds.Count == 0)
+            throw new InvalidOperationException(
+                "Sélectionnez au moins une chambre.");
+
+        await using var db =
+            await _contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var reservation = await db.Reservations
+            .Include(r => r.Lignes)
+            .Include(r => r.Paiements)
+            .FirstOrDefaultAsync(
+                r => r.Id == reservationId,
+                cancellationToken);
+
+        if (reservation is null)
+            throw new InvalidOperationException(
+                "Réservation introuvable.");
+
+        if (reservation.Statut is
+            StatutReservation.Annulee or
+            StatutReservation.Terminee)
+        {
+            throw new InvalidOperationException(
+                "Cette réservation ne peut plus être modifiée.");
+        }
+
+        var clientExists = await db.Clients.AnyAsync(
+            c => c.Id == clientId && c.EstActif,
+            cancellationToken);
+
+        if (!clientExists)
+            throw new InvalidOperationException(
+                "Client introuvable ou inactif.");
+
+        // Check room availability, excluding this reservation itself.
+        var availableRooms = await GetAvailableRoomsQuery(
+                db,
+                arrival,
+                departure,
+                reservationId)
+            .Where(r => selectedRoomIds.Contains(r.Id))
+            .ToListAsync(cancellationToken);
+
+        if (availableRooms.Count != selectedRoomIds.Count)
+            throw new InvalidOperationException(
+                "Une ou plusieurs chambres ne sont plus disponibles.");
+
+        ValidateCapacity(availableRooms, guests);
+
+        // Preserve the same pricing rule as CreateAsync.
+        var nights = (decimal)(departure.Date - arrival.Date).TotalDays;
+
+        var newTotal = availableRooms.Sum(
+            room => room.TypeChambre.PrixBase * nights);
+
+        var alreadyPaid = reservation.Paiements?
+            .Where(p => p.Statut == StatutPaiement.Valide)
+            .Sum(p => p.Montant) ?? 0m;
+
+        if (newTotal < alreadyPaid)
+            throw new InvalidOperationException(
+                "Le nouveau montant est inférieur aux paiements déjà enregistrés.");
+
+        reservation.ClientId = clientId;
+        reservation.DateArrivee = arrival.Date;
+        reservation.DateDepart = departure.Date;
+        reservation.NombrePersonnes = guests;
+
+        // Remove old reservation lines.
+        db.LignesReservation.RemoveRange(reservation.Lignes);
+        reservation.Lignes.Clear();
+
+        // Add updated room lines.
+        foreach (var room in availableRooms)
+        {
+            reservation.Lignes.Add(new LigneReservation
+            {
+                ReservationId = reservation.Id,
+                ChambreId = room.Id,
+                PrixParNuit = room.TypeChambre.PrixBase
+            });
+        }
+
+        reservation.CalculerTotal();
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
     // CONFIRM RESERVATION
-    // -------------------------------------------------------
 
     public async Task ConfirmAsync(
         int reservationId,
@@ -288,11 +365,13 @@ public sealed class ReservationService : IReservationService
         reservation.Confirmer();
 
         await db.SaveChangesAsync(cancellationToken);
+
+        // Notification is deliberately best-effort: SMTP failure must not undo confirmation.
+        if (_emailService is not null)
+            await _emailService.SendReservationConfirmationAsync(reservationId, cancellationToken);
     }
 
-    // -------------------------------------------------------
     // CANCEL RESERVATION
-    // -------------------------------------------------------
 
     public async Task CancelAsync(
         int reservationId,
@@ -313,29 +392,55 @@ public sealed class ReservationService : IReservationService
         reservation.Annuler();
 
         await db.SaveChangesAsync(cancellationToken);
+
+        // Notification is deliberately best-effort: SMTP failure must not undo cancellation.
+        if (_emailService is not null)
+            await _emailService.SendReservationCancellationAsync(reservationId, cancellationToken);
     }
+
+    // AVAILABILITY QUERY
 
     private static IQueryable<Chambre> GetAvailableRoomsQuery(
         HotelDbContext db,
         DateTime arrival,
-        DateTime departure)
+        DateTime departure,
+        int? excludeReservationId = null)
     {
         return db.Chambres
             .AsNoTracking()
             .Include(c => c.TypeChambre)
             .Where(c => c.EstActive)
 
-            // Exclude rooms blocked during the requested period.
             .Where(c => !c.Indisponibilites.Any(i =>
                 i.DateDebut < departure.Date &&
                 i.DateFin > arrival.Date))
 
-            // Exclude rooms already reserved.
             .Where(c => !c.LignesReservation.Any(l =>
+                (!excludeReservationId.HasValue ||
+                 l.ReservationId != excludeReservationId.Value) &&
                 l.Reservation.Statut != StatutReservation.Annulee &&
                 l.Reservation.DateArrivee < departure.Date &&
                 l.Reservation.DateDepart > arrival.Date))
+
             .OrderBy(c => c.Numero);
+    }
+
+    // VALIDATION
+
+    private static void ValidateReservationInput(
+        DateTime arrival,
+        DateTime departure,
+        int guests)
+    {
+        ValidateDates(arrival, departure);
+
+        if (arrival.Date < DateTime.Today)
+            throw new InvalidOperationException(
+                "La date d'arrivée ne peut pas être dans le passé.");
+
+        if (guests < 1)
+            throw new InvalidOperationException(
+                "Le nombre de personnes doit être supérieur à zéro.");
     }
 
     private static void ValidateDates(
@@ -345,5 +450,16 @@ public sealed class ReservationService : IReservationService
         if (departure.Date <= arrival.Date)
             throw new InvalidOperationException(
                 "La date de départ doit être après la date d'arrivée.");
+    }
+
+    private static void ValidateCapacity(
+        List<Chambre> rooms,
+        int guests)
+    {
+        var capacity = rooms.Sum(r => r.TypeChambre.Capacite);
+
+        if (capacity < guests)
+            throw new InvalidOperationException(
+                "La capacité totale des chambres sélectionnées est insuffisante.");
     }
 }
