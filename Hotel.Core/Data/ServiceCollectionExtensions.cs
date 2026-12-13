@@ -30,7 +30,14 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IClientService, ClientService>();
 
         services.AddScoped<ITarifService, TarifService>();
+        
+        services.AddScoped<IPaiementService, PaiementService>();
+        
 
+        
+        services.AddScoped<IVoucherEmailSender, VoucherEmailSender>();
+        services.AddScoped<IVoucherNotifier, VoucherNotifier>();
+        
         return services;
     }
 }

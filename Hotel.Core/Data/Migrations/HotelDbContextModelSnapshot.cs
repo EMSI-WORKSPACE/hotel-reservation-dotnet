@@ -233,6 +233,14 @@ namespace Hotel.Core.Data.Migrations
                     b.Property<int?>("EmployeId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("MontantAvantRemise")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("MontantRemise")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
                     b.Property<decimal>("MontantTotal")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
@@ -247,6 +255,13 @@ namespace Hotel.Core.Data.Migrations
 
                     b.Property<int>("Statut")
                         .HasColumnType("int");
+
+                    b.Property<int>("TypeRemise")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ValeurRemise")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.HasKey("Id");
 

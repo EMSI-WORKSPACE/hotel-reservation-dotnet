@@ -1,4 +1,5 @@
 using Hotel.Core.Enums;
+using Hotel.Core.Services;
 
 namespace Hotel.Core.Models;
 
@@ -11,7 +12,6 @@ public class Reservation
     public DateTime DateDepart { get; set; }
     public int NombrePersonnes { get; set; }
     public StatutReservation Statut { get; set; } = StatutReservation.EnAttente;
-    public decimal MontantTotal { get; set; }
 
     public int ClientId { get; set; }
     public Client Client { get; set; } = null!;
@@ -23,6 +23,19 @@ public class Reservation
     public List<Paiement> Paiements { get; set; } = [];
     public List<Alerte> Alertes { get; set; } = [];
     public List<EmailNotification> Emails { get; set; } = [];
+    
+    // Pricing before discount
+    public decimal MontantAvantRemise { get; set; }
+
+// Commercial discount
+    public DiscountKind TypeRemise { get; set; } = DiscountKind.None;
+
+    public decimal ValeurRemise { get; set; }
+
+    public decimal MontantRemise { get; set; }
+
+// Final amount after discount
+    public decimal MontantTotal { get; set; }
 
     // Requires Lignes to be loaded (Include)
     public decimal CalculerTotal()

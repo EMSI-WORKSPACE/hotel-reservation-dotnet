@@ -23,10 +23,40 @@ public partial class ReservationCreateDialog : Window
 
         ArrivalPicker.SelectedDate = DateTime.Today;
         DeparturePicker.SelectedDate = DateTime.Today.AddDays(1);
+        
+        
+        var workArea = SystemParameters.WorkArea;
+
+        Width = Math.Min(1100, workArea.Width * 0.82);
+        Height = workArea.Height * 0.90;
+
+        MinWidth = Math.Min(760, workArea.Width * 0.90);
+        MinHeight = Math.Min(600, workArea.Height * 0.85);
+        
 
         Loaded += ReservationCreateDialog_Loaded;
     }
 
+    
+    
+    
+    private void RoomsList_SelectionChanged(
+        object sender,
+        SelectionChangedEventArgs e)
+    {
+        UpdateSelectedRoomsBadge();
+    }
+
+    private void UpdateSelectedRoomsBadge()
+    {
+        var count = RoomsList.SelectedItems.Count;
+
+        SelectedRoomsBadge.Text = count == 1
+            ? "1 chambre"
+            : $"{count} chambres";
+    }
+    
+    
     public Reservation? CreatedReservation { get; private set; }
 
     private async void ReservationCreateDialog_Loaded(
@@ -216,6 +246,8 @@ public partial class ReservationCreateDialog : Window
         {
             _loadingRooms = false;
         }
+        
+        UpdateSelectedRoomsBadge();
     }
 
     private async void RefreshRooms_Click(

@@ -138,6 +138,14 @@ public partial class MainWindow : Window
                 case "Dashboard":
                     content = CreateDashboard();
                     break;
+                
+                
+                case "Payments":
+                    newScope = _scopeFactory.CreateScope();
+
+                    content = newScope.ServiceProvider
+                        .GetRequiredService<PaiementsView>();
+                    break;
 
                 default:
                     content = CreatePlaceholder(page);
