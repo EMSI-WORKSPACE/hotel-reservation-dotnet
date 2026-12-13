@@ -55,6 +55,15 @@
                     <Button Content="Tarifs" Style="{StaticResource MenuButton}"
                             Click="Menu_Click" Tag="Tarifs" />
 
+                    <Button Content="Unavailability" Style="{StaticResource MenuButton}"
+                            Click="Menu_Click" Tag="Unavailability" />
+
+                    <Button Content="Alerts" Style="{StaticResource MenuButton}"
+                            Click="Menu_Click" Tag="Alerts" />
+
+                    <Button Content="Occupancy &amp; revenue" Style="{StaticResource MenuButton}"
+                            Click="Menu_Click" Tag="Statistics" />
+
                     <Button x:Name="EmployeesButton"
                             Content="Employees"
                             Style="{StaticResource MenuButton}"

@@ -135,6 +135,27 @@ public partial class MainWindow : Window
                         .GetRequiredService<TarifsView>();
                     break;
 
+                case "Unavailability":
+                    newScope = _scopeFactory.CreateScope();
+
+                    content = newScope.ServiceProvider
+                        .GetRequiredService<IndisponibilitesView>();
+                    break;
+
+                case "Alerts":
+                    newScope = _scopeFactory.CreateScope();
+
+                    content = newScope.ServiceProvider
+                        .GetRequiredService<AlertesView>();
+                    break;
+
+                case "Statistics":
+                    newScope = _scopeFactory.CreateScope();
+
+                    content = newScope.ServiceProvider
+                        .GetRequiredService<StatisticsView>();
+                    break;
+
                 case "Dashboard":
                     content = CreateDashboard();
                     break;
