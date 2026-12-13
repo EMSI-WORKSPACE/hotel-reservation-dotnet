@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Palais Aymara</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="palais-body">
+
+    <header class="palais-header">
+        <div class="palais-header-inner">
+            <nav class="palais-nav-left" aria-label="Navigation principale">
+                <a asp-controller="Home" asp-action="Index" asp-route-tab="chambres" asp-fragment="hebergement">CHAMBRES</a>
+            </nav>
+
+            <a class="palais-logo" asp-controller="Home" asp-action="Index">
+                <span class="palais-logo-main">PALAIS AYMARA</span>
+                <span class="palais-logo-sub">MARRAKECH · MAROC</span>
+            </a>
+
+            <div class="palais-nav-right">
+                <div class="palais-lang-dropdown">
+                    <button type="button" class="palais-lang-btn" id="langToggle" aria-expanded="false">
+                        <span id="currentLang">FR</span>
+                        <span class="lang-chevron" aria-hidden="true">&#8964;</span>
+                    </button>
+                    <ul class="palais-lang-menu" id="langMenu">
+                        <li><button type="button" data-lang="FR">FR — Français</button></li>
+                        <li><button type="button" data-lang="EN">EN — English</button></li>
+                        <li><button type="button" data-lang="AR">AR — العربية</button></li>
+                        <li><button type="button" data-lang="ES">ES — Español</button></li>
+                    </ul>
+                </div>
+
+                <a asp-controller="Client" asp-action="Connexion" class="palais-btn-connexion">CONNEXION</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="palais-main">
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        (function () {
+            const toggle = document.getElementById("langToggle");
+            const menu = document.getElementById("langMenu");
+            const currentLang = document.getElementById("currentLang");
+
+            if (!toggle || !menu || !currentLang) return;
+
+            toggle.addEventListener("click", function (event) {
+                event.stopPropagation();
+                const isOpen = menu.classList.toggle("open");
+                toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+            });
+
+            const langButtons = menu.querySelectorAll("button[data-lang]");
+            langButtons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const selectedLang = btn.getAttribute("data-lang");
+                    if (selectedLang) {
+                        currentLang.textContent = selectedLang;
+                    }
+                    document.documentElement.setAttribute("dir", selectedLang === "AR" ? "rtl" : "ltr");
+                    menu.classList.remove("open");
+                    toggle.setAttribute("aria-expanded", "false");
+                });
+            });
+
+            document.addEventListener("click", function () {
+                menu.classList.remove("open");
+                toggle.setAttribute("aria-expanded", "false");
+            });
+        })();
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

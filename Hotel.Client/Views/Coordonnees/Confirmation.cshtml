@@ -1,0 +1,637 @@
+﻿@model Hotel.Core.Models.Reservation
+@using Hotel.Core.Models
+@using Hotel.Core.Enums
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Confirmation - Palais Aymara";
+
+    var nuits = Model.NombreNuits > 0
+        ? Model.NombreNuits
+        : Math.Max(1, (Model.DateDepart.Date - Model.DateArrivee.Date).Days);
+
+    var nuitsTxt = nuits + (nuits > 1 ? " nuits" : " nuit");
+
+    var prixParNuit = Model.Lignes?.FirstOrDefault()?.PrixParNuit
+        ?? (nuits > 0 ? Math.Round(Model.MontantTotal / nuits, 2) : 0m);
+
+    var aVoyageursDetail = Model.Adultes > 0 || Model.Enfants > 0;
+    var adultesTxt = Model.Adultes + " adulte" + (Model.Adultes > 1 ? "s" : "");
+    var enfantsTxt = Model.Enfants + " enfant" + (Model.Enfants > 1 ? "s" : "");
+    var personnesTotal = Model.NombrePersonnes > 0 ? Model.NombrePersonnes : Math.Max(1, Model.Adultes + Model.Enfants);
+    var personnesTxt = personnesTotal + (personnesTotal > 1 ? " personnes" : " personne");
+
+    var titreHebergement = !string.IsNullOrWhiteSpace(Model.TitreHebergement)
+        ? Model.TitreHebergement
+        : (Model.Lignes?.FirstOrDefault()?.Chambre?.TypeChambre?.Nom ?? "Chambre");
+
+    var sousTitreHebergement = !string.IsNullOrWhiteSpace(Model.SousTitreHebergement)
+        ? Model.SousTitreHebergement
+        : (Model.Lignes?.FirstOrDefault()?.Chambre != null
+            ? $"Chambre {Model.Lignes.First().Chambre.Numero} — Étage {Model.Lignes.First().Chambre.Etage}"
+            : "Hébergement sélectionné");
+
+    var imagePrincipale = !string.IsNullOrWhiteSpace(Model.ImagePrincipale)
+        ? Model.ImagePrincipale
+        : (Model.Lignes?.FirstOrDefault()?.Chambre?.TypeChambre?.Images?
+            .OrderByDescending(i => i.EstPrincipale)
+            .FirstOrDefault()?.Chemin ?? "/chambreaccueil.png");
+
+    var telephoneComplet = string.Join(" ", new[] { Model.IndicatifPays, Model.Telephone }
+        .Where(s => !string.IsNullOrWhiteSpace(s)));
+}
+
+<style>
+    .cf-page {
+        background: #f9f6f0;
+        padding: 115px 16px 60px;
+        color: #2b2b2b;
+        font-family: Arial, sans-serif;
+    }
+
+    .cf-container {
+        max-width: 960px;
+        margin: 0 auto;
+    }
+
+    .cf-serif {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-weight: 400;
+        color: #5b1630;
+    }
+
+    /* Barre des étapes */
+    .cf-steps {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 30px;
+        font-size: 12px;
+        color: #777;
+    }
+
+    .cf-step {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .cf-step .cf-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            border: 1px solid #b08d57;
+            color: #b08d57;
+            background: #fff;
+        }
+
+        .cf-step.active {
+            color: #5b1630;
+            font-weight: 700;
+        }
+
+            .cf-step.active .cf-circle {
+                background: #5b1630;
+                border-color: #5b1630;
+                color: #fff;
+            }
+
+    .cf-line {
+        width: 60px;
+        height: 1px;
+        background: #d9b87a;
+    }
+
+    /* En-tête de confirmation */
+    .cf-head {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .cf-badge {
+        display: inline-block;
+        border: 1px solid #e2d9c8;
+        background: #fff;
+        border-radius: 20px;
+        padding: 8px 18px;
+        font-size: 10px;
+        letter-spacing: 1.4px;
+        color: #5b1630;
+        text-transform: uppercase;
+    }
+
+    .cf-title {
+        font-size: 46px;
+        margin: 18px 0 10px;
+    }
+
+    .cf-ref-line {
+        font-size: 10px;
+        letter-spacing: 1.4px;
+        color: #777;
+        text-transform: uppercase;
+    }
+
+        .cf-ref-line strong {
+            color: #5b1630;
+            font-size: 12px;
+            margin-left: 8px;
+            letter-spacing: 1px;
+        }
+
+    .cf-intro {
+        font-size: 13px;
+        color: #444;
+        margin-top: 14px;
+        line-height: 1.7;
+    }
+
+        .cf-intro span {
+            color: #777;
+            font-size: 12px;
+        }
+
+    /* Carte du bon */
+    .cf-card {
+        background: #fff;
+        border: 1px solid #e6dfd3;
+        padding: 32px 36px;
+    }
+
+    .cf-card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 1px solid #efeae0;
+        padding-bottom: 18px;
+        margin-bottom: 26px;
+    }
+
+        .cf-card-head h2 {
+            font-size: 30px;
+            margin: 0 0 6px;
+        }
+
+        .cf-card-head p {
+            font-size: 12px;
+            color: #777;
+            margin: 0;
+        }
+
+    .cf-status {
+        text-align: right;
+        font-size: 10px;
+        letter-spacing: 1.2px;
+        color: #5b1630;
+        text-transform: uppercase;
+    }
+
+        .cf-status small {
+            display: block;
+            margin-top: 4px;
+            color: #777;
+            letter-spacing: 0;
+            text-transform: none;
+            font-size: 10px;
+        }
+
+    .cf-cols {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 36px;
+    }
+
+    .cf-left {
+        flex: 1 1 440px;
+    }
+
+    .cf-right {
+        flex: 0 0 300px;
+    }
+
+    .cf-h3 {
+        font-size: 22px;
+        margin: 0 0 18px;
+    }
+
+    .cf-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px 24px;
+    }
+
+    .cf-label {
+        font-size: 9px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #888;
+        margin-bottom: 4px;
+    }
+
+    .cf-val {
+        font-size: 12px;
+        color: #222;
+        font-weight: 600;
+        word-break: break-word;
+    }
+
+    .cf-sep {
+        border: none;
+        border-top: 1px solid #efeae0;
+        margin: 24px 0;
+    }
+
+    .cf-kicker {
+        font-size: 9px;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        color: #777;
+        margin-bottom: 8px;
+    }
+
+    .cf-room {
+        font-size: 26px;
+        margin: 0 0 6px;
+    }
+
+    .cf-room-sub {
+        font-size: 12px;
+        color: #444;
+        margin-bottom: 18px;
+    }
+
+    .cf-date {
+        font-size: 18px;
+        color: #5b1630;
+    }
+
+        .cf-date small {
+            display: block;
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            color: #888;
+            margin-top: 3px;
+        }
+
+    .cf-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f7f3eb;
+        padding: 16px 20px;
+        margin-top: 20px;
+    }
+
+        .cf-total .t1 {
+            font-size: 12px;
+            font-weight: 700;
+            color: #222;
+        }
+
+        .cf-total .t2 {
+            font-size: 10px;
+            color: #777;
+            margin-top: 3px;
+        }
+
+        .cf-total .amount {
+            font-size: 28px;
+        }
+
+    /* Colonne QR */
+    .cf-qr-box {
+        background: #f7f3eb;
+        padding: 22px;
+        text-align: center;
+        margin-bottom: 18px;
+    }
+
+    .cf-qr-title {
+        font-size: 11px;
+        color: #5b1630;
+        font-weight: 600;
+        margin-bottom: 14px;
+    }
+
+    .cf-qr {
+        background: #fff;
+        width: 150px;
+        height: 150px;
+        margin: 0 auto 12px;
+        padding: 12px;
+        box-sizing: content-box;
+    }
+
+        .cf-qr svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+    .cf-qr-note {
+        font-size: 10px;
+        color: #777;
+    }
+
+    .cf-qr-ref {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #5b1630;
+        margin-top: 8px;
+    }
+
+    .cf-photo {
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .cf-photo-cap {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-top: 10px;
+    }
+
+        .cf-photo-cap .n {
+            font-size: 20px;
+        }
+
+        .cf-photo-cap .p {
+            font-size: 9px;
+            letter-spacing: 1px;
+            color: #777;
+            text-transform: uppercase;
+        }
+
+    /* Actions */
+    .cf-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        border-top: 1px solid #efeae0;
+        margin-top: 30px;
+        padding-top: 24px;
+    }
+
+    .cf-btns {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .cf-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 28px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid #5b1630;
+    }
+
+    .cf-btn-primary {
+        background: #5b1630;
+        color: #fff;
+    }
+
+        .cf-btn-primary:hover {
+            background: #3f0f21;
+            color: #fff;
+        }
+
+    .cf-btn-light {
+        background: #fff;
+        color: #5b1630;
+    }
+
+        .cf-btn-light:hover {
+            background: #f7f3eb;
+            color: #5b1630;
+        }
+
+    .cf-help {
+        font-size: 10px;
+        color: #777;
+        text-align: right;
+        line-height: 1.5;
+    }
+
+    .cf-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 30px;
+        background: #f7f3eb;
+        border: 1px solid #efeae0;
+        padding: 18px 24px;
+        margin-top: 24px;
+    }
+
+        .cf-info div {
+            flex: 1 1 260px;
+            font-size: 11px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .cf-info strong {
+            display: block;
+            color: #222;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+    /* En-tête du site adapté à cette page (fond blanc, texte foncé comme la maquette) */
+    body:has(.cf-page) .palais-header {
+        background: #fff;
+        color: #2c2623;
+    }
+
+    body:has(.cf-page) .palais-header-inner {
+        border-bottom: 1px solid #eee7da;
+        height: 84px;
+    }
+
+    body:has(.cf-page) .palais-nav-left a {
+        display: none;
+    }
+
+    body:has(.cf-page) .palais-nav-left::before {
+        content: "UN PALAIS, UNE ÉMOTION";
+        font-size: .62rem;
+        letter-spacing: .2em;
+        color: #5b1630;
+    }
+
+    body:has(.cf-page) .palais-logo-main {
+        color: #5b1630;
+    }
+
+    body:has(.cf-page) .palais-logo-sub {
+        color: #b08d57;
+    }
+
+    body:has(.cf-page) .palais-lang-btn {
+        color: #5b1630;
+    }
+
+    body:has(.cf-page) .palais-btn-connexion {
+        display: none;
+    }
+
+    .cf-page {
+        padding-top: 120px;
+    }
+
+    @@media (max-width: 800px) {
+        .cf-right {
+            flex: 1 1 100%;
+        }
+
+        .cf-title {
+            font-size: 34px;
+        }
+
+        .cf-card {
+            padding: 24px 18px;
+        }
+
+        .cf-help {
+            text-align: left;
+        }
+    }
+
+    @@media print {
+        .palais-header, .cf-steps, .cf-actions {
+            display: none !important;
+        }
+
+        .cf-page {
+            padding-top: 10px;
+            background: #fff;
+        }
+    }
+</style>
+
+<div class="cf-page">
+    <div class="cf-container">
+
+        <div class="cf-steps">
+            <span class="cf-step"><span class="cf-circle">&#10003;</span> 1. Calendrier</span>
+            <span class="cf-line"></span>
+            <span class="cf-step"><span class="cf-circle">&#10003;</span> 2. Sélection</span>
+            <span class="cf-line"></span>
+            <span class="cf-step"><span class="cf-circle">&#10003;</span> 3. Coordonnées</span>
+            <span class="cf-line"></span>
+            <span class="cf-step active"><span class="cf-circle">4</span> 4. Confirmation</span>
+        </div>
+
+        <div class="cf-head">
+            <span class="cf-badge">&#10003; @Model.Statut</span>
+            <h1 class="cf-title cf-serif">Votre séjour est enregistré</h1>
+            <div class="cf-ref-line">Votre référence <strong>@Model.Reference</strong></div>
+            <p class="cf-intro">
+                Un e-mail de confirmation vous a été envoyé avec tous les détails de votre séjour.<br />
+                <span>Nous avons hâte de vous accueillir au Palais Aymara.</span>
+            </p>
+        </div>
+
+        <div class="cf-card">
+            <div class="cf-card-head">
+                <div>
+                    <h2 class="cf-serif">Bon de réservation</h2>
+                    <p>À conserver et à présenter lors de votre arrivée.</p>
+                </div>
+                <div class="cf-status">&#10003; @Model.Statut<small>Réf. @Model.Reference</small></div>
+            </div>
+
+            <div class="cf-cols">
+                <div class="cf-left">
+                    <h3 class="cf-h3 cf-serif">Coordonnées du client</h3>
+                    <div class="cf-grid">
+                        <div><div class="cf-label">Préfixe</div><div class="cf-val">@Model.Prefixe</div></div>
+                        <div><div class="cf-label">Prénom</div><div class="cf-val">@Model.Prenom</div></div>
+                        <div><div class="cf-label">Nom</div><div class="cf-val">@Model.Nom</div></div>
+                        <div><div class="cf-label">E-mail</div><div class="cf-val">@Model.Email</div></div>
+                        <div><div class="cf-label">Téléphone</div><div class="cf-val">@telephoneComplet</div></div>
+                        <div><div class="cf-label">Pays</div><div class="cf-val">@Model.Pays</div></div>
+                    </div>
+
+                    <hr class="cf-sep" />
+
+                    <div class="cf-kicker">Hébergement sélectionné</div>
+                    <h3 class="cf-room cf-serif">@titreHebergement</h3>
+                    <div class="cf-room-sub">@sousTitreHebergement · Petit-déjeuner inclus</div>
+
+                    <div class="cf-grid">
+                        <div>
+                            <div class="cf-label">Arrivée</div>
+                            <div class="cf-date cf-serif">@Model.DateArrivee.ToString("d MMMM yyyy")<small>À partir de 15 h</small></div>
+                        </div>
+                        <div>
+                            <div class="cf-label">Départ</div>
+                            <div class="cf-date cf-serif">@Model.DateDepart.ToString("d MMMM yyyy")<small>Jusqu'à 12 h</small></div>
+                        </div>
+                        <div>
+                            <div class="cf-label">Voyageurs</div>
+                            <div class="cf-val">@(aVoyageursDetail ? $"{adultesTxt} · {enfantsTxt}" : personnesTxt)</div>
+                        </div>
+                        <div>
+                            <div class="cf-label">Durée du séjour</div>
+                            <div class="cf-val">@nuitsTxt</div>
+                        </div>
+                    </div>
+
+                    <div class="cf-total">
+                        <div>
+                            <div class="t1">Montant total</div>
+                            <div class="t2">@nuits × @prixParNuit.ToString("N0", CultureInfo.InvariantCulture) MAD · Taxes et frais inclus</div>
+                        </div>
+                        <div class="amount cf-serif">@Model.MontantTotal.ToString("N0", CultureInfo.InvariantCulture) MAD</div>
+                    </div>
+                </div>
+
+                <div class="cf-right">
+                    <div class="cf-qr-box">
+                        <div class="cf-qr-title">QR Code d'enregistrement (Check-in)</div>
+                        <div class="cf-qr">@Html.Raw(ViewBag.QrSvg)</div>
+                        <div class="cf-qr-note">Présentez ce code à la réception à votre arrivée.</div>
+                        <div class="cf-qr-ref">@Model.Reference</div>
+                    </div>
+
+                    <img class="cf-photo" src="@imagePrincipale" alt="@titreHebergement" />
+                    <div class="cf-photo-cap">
+                        <span class="n cf-serif">@titreHebergement</span>
+                        <span class="p">Palais Aymara</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cf-actions">
+                <div class="cf-btns">
+                    <a href="#" class="cf-btn cf-btn-primary" onclick="window.print(); return false;">&#8595; Télécharger le bon PDF</a>
+                    <a asp-controller="Home" asp-action="Index" class="cf-btn cf-btn-light">Retour à l'accueil</a>
+                </div>
+                <div class="cf-help">Votre bon vous accompagne<br />sur mobile ou sur papier.</div>
+            </div>
+
+            <div class="cf-info">
+                <div><strong>À votre arrivée</strong>Check-in dès 15 h, check-out avant 12 h. Présentez votre bon de réservation et une pièce d'identité.</div>
+                <div><strong>Annulation</strong>Les conditions d'annulation du tarif réservé sont détaillées dans votre e-mail de confirmation.</div>
+            </div>
+        </div>
+    </div>
+</div>

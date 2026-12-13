@@ -1,0 +1,344 @@
+﻿@model Hotel.Client.Models.InscriptionClientl
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Créer un compte client — Palais Aymara</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-cream: #F7F4EE;
+            --card-bg: #FFFFFF;
+            --bordeaux: #7A1622;
+            --bordeaux-dark: #5E1019;
+            --gold: #A68A3E;
+            --text-dark: #231D1A;
+            --text-muted: #756B65;
+            --border-light: #E5DEC9;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 48px;
+            border-bottom: 1px solid rgba(166, 138, 62, 0.25);
+            background-color: var(--bg-cream);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+            .nav-links a {
+                color: var(--text-dark);
+                text-decoration: none;
+            }
+
+        .brand {
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--bordeaux);
+        }
+
+        .brand-title {
+            font-size: 24px;
+            letter-spacing: 0.16em;
+            font-weight: 500;
+        }
+
+        .brand-sub {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 9px;
+            letter-spacing: 0.24em;
+            color: var(--gold);
+            margin-top: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 11px;
+            letter-spacing: 0.12em;
+        }
+
+        .btn-header-cnx {
+            border: 1px solid var(--gold);
+            color: var(--bordeaux);
+            padding: 8px 16px;
+            text-decoration: none;
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .page-wrap {
+            max-width: 680px;
+            margin: 36px auto 64px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-light);
+            padding: 36px 44px 42px;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 28px;
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .tab-item {
+            padding: 12px 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-bottom: 2px solid transparent;
+        }
+
+            .tab-item.active {
+                color: var(--bordeaux);
+                font-weight: 600;
+                border-bottom-color: var(--bordeaux);
+            }
+
+        h1.form-title {
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 38px;
+            font-weight: 400;
+            color: var(--bordeaux);
+            margin: 0 0 6px;
+        }
+
+        .form-subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0 0 28px;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .row-phone {
+            display: grid;
+            grid-template-columns: 1.1fr 0.7fr 1.6fr;
+            gap: 12px;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text-dark);
+            background: #FFFFFF;
+        }
+
+            input::placeholder {
+                color: #B5ACA3;
+            }
+
+        .btn-submit {
+            width: 100%;
+            height: 48px;
+            background-color: var(--bordeaux);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+            .btn-submit:hover {
+                background-color: var(--bordeaux-dark);
+            }
+
+        .legal-note {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 12px;
+        }
+
+        .switch-login {
+            text-align: center;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-light);
+            font-size: 12px;
+        }
+
+            .switch-login a {
+                color: var(--bordeaux);
+                text-decoration: none;
+                font-weight: 500;
+            }
+
+        .validation-summary-errors, .field-validation-error {
+            color: var(--bordeaux);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="nav-links">
+            <a asp-controller="Home" asp-action="Index">CHAMBRES</a>
+        </nav>
+
+        <div class="brand">
+            <div class="brand-title">PALAIS AYMARA</div>
+            <div class="brand-sub">MARRAKECH · MAROC</div>
+        </div>
+
+        <div class="header-right">
+            <span><strong>FR</strong> / EN</span>
+            <a asp-controller="Compte" asp-action="Connexion" class="btn-header-cnx">CONNEXION</a>
+        </div>
+    </header>
+
+    <main class="page-wrap">
+        <div class="tabs">
+            <a asp-controller="Compte" asp-action="Inscription" class="tab-item active">CRÉER UN COMPTE</a>
+            <a asp-controller="Compte" asp-action="Connexion" class="tab-item">SE CONNECTER</a>
+        </div>
+
+        <h1 class="form-title">Créer un compte client</h1>
+        <p class="form-subtitle">Votre prochaine parenthèse au palais commence ici.</p>
+
+        <form asp-controller="Compte" asp-action="Inscription" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <div class="row-2">
+                <div class="field">
+                    <label asp-for="Prenom">Prénom</label>
+                    <input asp-for="Prenom" placeholder="Votre prénom" />
+                    <span asp-validation-for="Prenom" class="field-validation-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Nom">Nom</label>
+                    <input asp-for="Nom" placeholder="Votre nom" />
+                    <span asp-validation-for="Nom" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label asp-for="Email">Adresse e-mail</label>
+                <input asp-for="Email" type="email" placeholder="vous@exemple.com" />
+                <span asp-validation-for="Email" class="field-validation-error"></span>
+                @if (ViewData.ModelState[nameof(Model.Email)]?.Errors.Count > 0)
+                {
+                    <div style="margin-top: 4px; font-size: 12px;">
+                        <a asp-controller="Compte" asp-action="Connexion" style="color: var(--bordeaux); font-weight: 500;">
+                            Déjà un compte ? Se connecter
+                        </a>
+                    </div>
+                }
+            </div>
+
+            <div class="field">
+                <div class="row-phone">
+                    <div>
+                        <label asp-for="Pays">Pays</label>
+                        <select asp-for="Pays">
+                            <option value="Maroc">Maroc</option>
+                            <option value="France">France</option>
+                            <option value="Espagne">Espagne</option>
+                            <option value="Royaume-Uni">Royaume-Uni</option>
+                            <option value="Canada">Canada</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label asp-for="IndicatifPays">Indicatif</label>
+                        <select asp-for="IndicatifPays">
+                            <option value="+212">+212</option>
+                            <option value="+33">+33</option>
+                            <option value="+34">+34</option>
+                            <option value="+44">+44</option>
+                            <option value="+1">+1</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label asp-for="Telephone">Téléphone</label>
+                        <input asp-for="Telephone" placeholder="6 00 00 00 00" />
+                    </div>
+                </div>
+                <span asp-validation-for="Telephone" class="field-validation-error"></span>
+            </div>
+
+            <div class="row-2">
+                <div class="field">
+                    <label asp-for="MotDePasse">Mot de passe</label>
+                    <input asp-for="MotDePasse" type="password" placeholder="Créer un mot de passe" />
+                    <span asp-validation-for="MotDePasse" class="field-validation-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="ConfirmationMotDePasse">Confirmation du mot de passe</label>
+                    <input asp-for="ConfirmationMotDePasse" type="password" placeholder="Répéter le mot de passe" />
+                    <span asp-validation-for="ConfirmationMotDePasse" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">CRÉER MON COMPTE &rarr;</button>
+
+            <p class="legal-note">
+                En créant votre compte, vous acceptez nos Conditions générales et notre Politique de confidentialité.
+            </p>
+
+            <div class="switch-login">
+                <a asp-controller="Compte" asp-action="Connexion">J'ai déjà un compte — Se connecter</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

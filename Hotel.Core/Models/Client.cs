@@ -1,5 +1,6 @@
 using Hotel.Core.Enums;
 
+
 namespace Hotel.Core.Models;
 
 public class Client : Utilisateur

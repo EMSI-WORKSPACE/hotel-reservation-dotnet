@@ -6,7 +6,7 @@ namespace Hotel.Core.Data;
 public class HotelDbContext(DbContextOptions<HotelDbContext> options) : DbContext(options)
 {
     public DbSet<Utilisateur> Utilisateurs => Set<Utilisateur>();
-    public DbSet<Client> Clients => Set<Client>();
+    public DbSet<Hotel.Core.Models.Client> Clients { get; set; }
     public DbSet<Employe> Employes => Set<Employe>();
     public DbSet<TypeChambre> TypesChambre => Set<TypeChambre>();
     public DbSet<Chambre> Chambres => Set<Chambre>();
