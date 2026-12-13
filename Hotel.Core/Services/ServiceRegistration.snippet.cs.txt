@@ -1,0 +1,12 @@
+// Add these registrations once inside AddHotelData(IServiceCollection services, ...).
+services.AddLogging();
+
+services.AddSingleton(_ => EmailSettings.FromEnv());
+
+services.AddScoped<EmailService>();
+services.AddScoped<IEmailService>(sp => sp.GetRequiredService<EmailService>());
+services.AddScoped<IHotelEmailService>(sp => sp.GetRequiredService<EmailService>());
+
+services.AddScoped<IVoucherService, VoucherService>();
+services.AddScoped<IVoucherEmailSender, VoucherEmailSender>();
+services.AddScoped<IVoucherNotifier, VoucherNotifier>();

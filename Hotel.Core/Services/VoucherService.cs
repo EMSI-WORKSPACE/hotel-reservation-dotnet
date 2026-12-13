@@ -85,7 +85,8 @@ public sealed class VoucherService : IVoucherService
             bytes,
             reservation.Reference,
             clientName,
-            string.IsNullOrWhiteSpace(email) ? null : email);
+            string.IsNullOrWhiteSpace(email) ? null : email,
+            reservation.Id);
     }
 
     // =======================================================
@@ -110,7 +111,7 @@ public sealed class VoucherService : IVoucherService
             {
                 page.Size(PageSizes.A4);
                 page.Margin(36);
-                page.DefaultTextStyle(t => t.FontFamily("Arial").FontSize(10).FontColor(Ink));
+                page.DefaultTextStyle(t => t.FontFamily("Lato").FontSize(10).FontColor(Ink));
 
                 page.Header().Element(c => ComposeHeader(c, r));
 

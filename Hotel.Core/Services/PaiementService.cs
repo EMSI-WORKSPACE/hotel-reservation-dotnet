@@ -13,11 +13,15 @@ namespace Hotel.Core.Services;
 public sealed class PaiementService : IPaiementService
 {
     private readonly IDbContextFactory<HotelDbContext> _contextFactory;
+    private readonly IHotelEmailService? _emailService;
 
-    public PaiementService(IDbContextFactory<HotelDbContext> contextFactory)
+    public PaiementService(
+        IDbContextFactory<HotelDbContext> contextFactory,
+        IHotelEmailService? emailService = null)
     {
         _contextFactory = contextFactory
             ?? throw new ArgumentNullException(nameof(contextFactory));
+        _emailService = emailService;
     }
 
     public async Task<PaymentDetails> GetDetailsAsync(
@@ -203,6 +207,17 @@ public sealed class PaiementService : IPaiementService
 
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+
+        // Send a receipt only after a validated payment has been committed.
+        // The email service records SMTP failures without rolling back the payment.
+        if (statut == StatutPaiement.Valide && _emailService is not null)
+        {
+            await _emailService.SendPaymentReceiptAsync(
+                reservationId,
+                montant,
+                mode.ToString(),
+                cancellationToken);
+        }
 
         var newPaid = paid + (statut == StatutPaiement.Valide ? montant : 0m);
 

@@ -47,10 +47,10 @@ public sealed class VoucherEmailSender(
 
             using var smtp = new SmtpClient();
             var security = settings.Port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
-            await smtp.ConnectAsync(settings.Host, settings.Port, security);
-            await smtp.AuthenticateAsync(settings.User, settings.Password);
-            await smtp.SendAsync(FormatOptions.Default, message);
-            await smtp.DisconnectAsync(true);
+            await smtp.ConnectAsync(settings.Host, settings.Port, security, cancellationToken);
+            await smtp.AuthenticateAsync(settings.User, settings.Password, cancellationToken);
+            await smtp.SendAsync(FormatOptions.Default, message, cancellationToken);
+            await smtp.DisconnectAsync(true, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

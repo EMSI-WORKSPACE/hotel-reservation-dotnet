@@ -10,12 +10,18 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         string connectionString)
     {
-        services.AddDbContextFactory<HotelDbContext>(options => options.UseMySQL(connectionString));
+        // Logging
+        services.AddLogging();
 
+        // Database
+        services.AddDbContextFactory<HotelDbContext>(
+            options => options.UseMySQL(connectionString));
+
+        // Generic services
         services.AddScoped(typeof(IService<>), typeof(Service<>));
 
+        // Business services
         services.AddScoped<IReservationService, ReservationService>();
-
         services.AddScoped<IChambreService, ChambreService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITypeChambreService, TypeChambreService>();
@@ -24,20 +30,26 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITarifService, TarifService>();
         services.AddScoped<IIndisponibiliteService, IndisponibiliteService>();
         services.AddScoped<IImportService, ImportService>();
-
         services.AddScoped<IEmployeService, EmployeService>();
-
-        services.AddScoped<IClientService, ClientService>();
-
-        services.AddScoped<ITarifService, TarifService>();
-        
         services.AddScoped<IPaiementService, PaiementService>();
-        
 
-        
+        // Email configuration
+        services.AddSingleton(_ => EmailSettings.FromEnv());
+
+        // General email service
+        services.AddScoped<EmailService>();
+
+        services.AddScoped<IEmailService>(
+            sp => sp.GetRequiredService<EmailService>());
+
+        services.AddScoped<IHotelEmailService>(
+            sp => sp.GetRequiredService<EmailService>());
+
+        // Voucher services
+        services.AddScoped<IVoucherService, VoucherService>();
         services.AddScoped<IVoucherEmailSender, VoucherEmailSender>();
         services.AddScoped<IVoucherNotifier, VoucherNotifier>();
-        
+
         return services;
     }
 }

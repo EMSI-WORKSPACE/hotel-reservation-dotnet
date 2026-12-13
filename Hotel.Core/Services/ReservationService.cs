@@ -8,12 +8,15 @@ namespace Hotel.Core.Services;
 public sealed class ReservationService : IReservationService
 {
     private readonly IDbContextFactory<HotelDbContext> _contextFactory;
+    private readonly IHotelEmailService? _emailService;
 
     public ReservationService(
-        IDbContextFactory<HotelDbContext> contextFactory)
+        IDbContextFactory<HotelDbContext> contextFactory,
+        IHotelEmailService? emailService = null)
     {
         _contextFactory = contextFactory
             ?? throw new ArgumentNullException(nameof(contextFactory));
+        _emailService = emailService;
     }
 
     // GET RESERVATIONS
@@ -362,6 +365,10 @@ public sealed class ReservationService : IReservationService
         reservation.Confirmer();
 
         await db.SaveChangesAsync(cancellationToken);
+
+        // Notification is deliberately best-effort: SMTP failure must not undo confirmation.
+        if (_emailService is not null)
+            await _emailService.SendReservationConfirmationAsync(reservationId, cancellationToken);
     }
 
     // CANCEL RESERVATION
@@ -385,6 +392,10 @@ public sealed class ReservationService : IReservationService
         reservation.Annuler();
 
         await db.SaveChangesAsync(cancellationToken);
+
+        // Notification is deliberately best-effort: SMTP failure must not undo cancellation.
+        if (_emailService is not null)
+            await _emailService.SendReservationCancellationAsync(reservationId, cancellationToken);
     }
 
     // AVAILABILITY QUERY
