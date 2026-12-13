@@ -27,10 +27,6 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IEmployeService, EmployeService>();
 
-        services.AddScoped<IClientService, ClientService>();
-
-        services.AddScoped<ITarifService, TarifService>();
-
         return services;
     }
 }

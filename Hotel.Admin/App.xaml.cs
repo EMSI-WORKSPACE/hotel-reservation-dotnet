@@ -24,6 +24,9 @@ public partial class App : Application
 
         sc.AddTransient<ChambresView>();
         sc.AddTransient<ChambreDialog>();
+        sc.AddTransient<ImagesChambreDialog>();
+        sc.AddTransient<IndisponibilitesView>();
+        sc.AddTransient<IndisponibiliteDialog>();
 
         sc.AddTransient<ClientDialog>();
         sc.AddTransient<ClientsView>();
