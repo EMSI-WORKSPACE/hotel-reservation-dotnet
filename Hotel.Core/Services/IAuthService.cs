@@ -1,5 +1,7 @@
 using Hotel.Core.Models;
 
+using Client = Hotel.Core.Models.Client;
+
 namespace Hotel.Core.Services;
 
 public interface IAuthService
@@ -12,7 +14,7 @@ public interface IAuthService
     Task<AuthenticatedSession<Employe>?> LoginAdminAsync(
         string email, string password, CancellationToken cancellationToken = default);
 
-    Task<AuthenticatedSession<Hotel.Core.Models.Client>?> LoginClientAsync(
+    Task<AuthenticatedSession<Client>?> LoginClientAsync(
         string email, string password, CancellationToken cancellationToken = default);
 
     // Validate or revoke a persistent session token.

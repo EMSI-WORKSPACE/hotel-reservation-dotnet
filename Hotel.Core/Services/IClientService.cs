@@ -1,5 +1,7 @@
 using Hotel.Core.Models;
 
+using Client = Hotel.Core.Models.Client;
+
 namespace Hotel.Core.Services;
 
 // One row of the admin clients list (with the number of reservations, computed in the database)
@@ -18,7 +20,7 @@ public record ClientListItem(
     public string NomComplet => $"{Prenom} {Nom}".Trim();
 }
 
-public interface IClientService : IService<Hotel.Core.Models.Client>
+public interface IClientService : IService<Client>
 {
     // search: Nom, Prenom, Email, Telephone or Cin. active / nationalite: optional filters.
     // sortBy: "Nom", "Email", "Nationalite", "DateCreation", "EstActif", "NbReservations" (default "Nom").

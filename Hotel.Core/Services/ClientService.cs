@@ -2,10 +2,12 @@ using Hotel.Core.Data;
 using Hotel.Core.Models;
 using Microsoft.EntityFrameworkCore;
 
+using Client = Hotel.Core.Models.Client;
+
 namespace Hotel.Core.Services;
 
 public class ClientService(IDbContextFactory<HotelDbContext> factory)
-    : Service<Hotel.Core.Models.Client>(factory), IClientService
+    : Service<Client>(factory), IClientService
 {
     public async Task<PagedResult<ClientListItem>> SearchAsync(string? search, bool? active, string? nationalite,
         string? sortBy, bool descending, int page, int pageSize)

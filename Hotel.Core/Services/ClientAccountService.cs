@@ -2,6 +2,8 @@ using System.Net.Mail;
 using Hotel.Core.Data;
 using Microsoft.EntityFrameworkCore;
 
+using Client = Hotel.Core.Models.Client;
+
 namespace Hotel.Core.Services;
 
 public sealed class ClientAccountService(IDbContextFactory<HotelDbContext> factory) : IClientAccountService
@@ -27,7 +29,7 @@ public sealed class ClientAccountService(IDbContextFactory<HotelDbContext> facto
         await using var db = await factory.CreateDbContextAsync(cancellationToken);
         await EnsureEmailFreeAsync(db, profile.Email, 0, cancellationToken);
 
-        var client = new Hotel.Core.Models.Client
+        var client = new Client
         {
             Nom = profile.Nom,
             Prenom = profile.Prenom,

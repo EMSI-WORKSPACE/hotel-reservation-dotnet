@@ -1,6 +1,8 @@
 using Hotel.Core.Enums;
 using Hotel.Core.Models;
 
+using Client = Hotel.Core.Models.Client;
+
 namespace Hotel.Core.Services;
 
 public interface IReservationService
@@ -18,7 +20,7 @@ public interface IReservationService
         int clientId,
         CancellationToken cancellationToken = default);
 
-    Task<List<Hotel.Core.Models.Client>> GetClientsAsync(
+    Task<List<Client>> GetClientsAsync(
         CancellationToken cancellationToken = default);
 
     Task<List<Chambre>> GetAvailableRoomsAsync(

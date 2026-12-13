@@ -3,6 +3,8 @@ using Hotel.Core.Enums;
 using Hotel.Core.Models;
 using Microsoft.EntityFrameworkCore;
 
+using Client = Hotel.Core.Models.Client;
+
 namespace Hotel.Core.Services;
 
 public sealed class ReservationService : IReservationService
@@ -102,7 +104,7 @@ public sealed class ReservationService : IReservationService
 
     // GET ACTIVE CLIENTS
 
-    public async Task<List<Hotel.Core.Models.Client>> GetClientsAsync(
+    public async Task<List<Client>> GetClientsAsync(
         CancellationToken cancellationToken = default)
     {
         await using var db =

@@ -6,6 +6,8 @@ using Hotel.Core.Models;
 using Microsoft.EntityFrameworkCore;
 
 
+using Client = Hotel.Core.Models.Client;
+
 namespace Hotel.Core.Services;
 
 
@@ -59,7 +61,7 @@ public sealed class AuthService(IDbContextFactory<HotelDbContext> factory) : IAu
     }
 
     // New client-only login. Employee accounts cannot authenticate through this method.
-    public async Task<AuthenticatedSession<Hotel.Core.Models.Client>?> LoginClientAsync(
+    public async Task<AuthenticatedSession<Client>?> LoginClientAsync(
         string email, string password, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
@@ -78,7 +80,7 @@ public sealed class AuthService(IDbContextFactory<HotelDbContext> factory) : IAu
             return null;
 
         var session = await CreateSessionAsync(db, client.Id, "Client", cancellationToken);
-        return new AuthenticatedSession<Hotel.Core.Models.Client>(client, session.RawToken, session.ExpiresAtUtc);
+        return new AuthenticatedSession<Client>(client, session.RawToken, session.ExpiresAtUtc);
     }
 
     public async Task<bool> ValidateSessionAsync(
