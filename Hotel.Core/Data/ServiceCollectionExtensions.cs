@@ -35,6 +35,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IImportService, ImportService>();
         services.AddScoped<IAlerteService, AlerteService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IClientAccountService, ClientAccountService>();
+        services.AddScoped<IBookingService, BookingService>();
 
 
         services.AddScoped<IEmployeService, EmployeService>();
