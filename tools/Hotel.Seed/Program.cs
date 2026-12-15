@@ -1,8 +1,11 @@
-// Demo data of the hotel: room types, rooms, seasonal tariffs and photos.
-// Everything goes through the Hotel.Core services (same validation as the admin app). No client, no reservation.
-// Safe to run several times: a room type that already exists (same name) is skipped with its rooms, tariffs and photos.
+// Demo data of the hotel.
+//   (no option)    room types, rooms, seasonal tariffs and photos (the catalog). No client, no reservation.
+//   --demo         the catalog + a rich demo data set (employees, clients, reservations, payments, alerts...),
+//                  see DemoSeeder. Does nothing if the demo data already exists.
+//   --reset-demo   removes only what --demo created (never the admin, types, rooms, tariffs or photos).
+// Everything goes through the Hotel.Core services. Safe to run several times (no duplicates).
 //
-// Usage (from the repository root): dotnet run --project tools/Hotel.Seed
+// Usage (from the repository root): dotnet run --project tools/Hotel.Seed [-- --demo | -- --reset-demo]
 // Needs the .env of the repository (DB_* and IMAGES_DIR).
 
 using Hotel.Core.Data;
@@ -37,6 +40,10 @@ var seasons = new (string Libelle, DateTime Debut, DateTime Fin, decimal Hausse)
 try
 {
     var services = new ServiceCollection().AddHotelData(DbConfig.ConnectionString()).BuildServiceProvider();
+
+    if (args.Contains("--reset-demo"))
+        return await new DemoSeeder(services).ResetAsync();
+
     var factory = services.GetRequiredService<IDbContextFactory<HotelDbContext>>();
     var types = services.GetRequiredService<ITypeChambreService>();
     var rooms = services.GetRequiredService<IChambreService>();
@@ -99,7 +106,7 @@ try
     }
 
     Console.WriteLine($"Done: {created} room type(s) created, {skipped} skipped.");
-    return 0;
+    return args.Contains("--demo") ? await new DemoSeeder(services).SeedAsync() : 0;
 }
 catch (Exception ex)
 {
