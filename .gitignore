@@ -13,7 +13,7 @@ appsettings.*.json
 *.publishsettings
 *.pubxml
 *.pubxml.user
-
+.env.docker
 # ===== Build output =====
 [Bb]in/
 [Oo]bj/

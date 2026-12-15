@@ -1,0 +1,38 @@
+﻿# Build output
+**/bin
+**/obj
+**/out
+**/publish
+
+# IDE and editor files
+**/.vs
+**/.vscode
+**/.idea
+*.user
+*.suo
+
+# Git
+**/.git
+**/.gitignore
+**/.gitattributes
+
+# Docker files
+**/Dockerfile*
+**/docker-compose*
+**/.dockerignore
+
+# Secrets and local config
+**/.env
+**/.env.docker
+**/secrets.dev.yaml
+**/values.dev.yaml
+**/appsettings.Development.json
+
+# Tests and docs (skip if your build needs them)
+**/TestResults
+*.md
+LICENSE
+
+# Only if your project has a JS frontend
+**/node_modules
+**/npm-debug.log

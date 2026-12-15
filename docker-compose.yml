@@ -1,0 +1,33 @@
+﻿services:
+  db:
+    image: mysql:8.4
+    container_name: hotel-db
+    restart: unless-stopped
+    env_file: .env.docker
+    ports:
+      - "3307:3306"
+    volumes:
+      - hotel-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  client:
+    image: bilal/hotel-client:${TAG:-1.0.0}
+    container_name: hotel-client
+    restart: unless-stopped
+    env_file: .env.docker
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    volumes:
+      - hotel-logs:/app/logs
+      - ./Hotel.Client/wwwroot/uploads/rooms:/app/wwwroot/uploads/rooms
+
+volumes:
+  hotel-db-data:
+  hotel-logs:
